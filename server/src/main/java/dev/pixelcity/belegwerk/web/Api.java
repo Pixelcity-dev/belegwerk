@@ -22,6 +22,7 @@ import dev.pixelcity.belegwerk.engine.Validator;
 import dev.pixelcity.belegwerk.inbox.Inbox;
 import dev.pixelcity.belegwerk.inbox.MailPoller;
 import dev.pixelcity.belegwerk.invoices.Outgoing;
+import dev.pixelcity.belegwerk.mail.Mailer;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.UploadedFile;
@@ -68,10 +69,11 @@ public final class Api {
   private final MailPoller mail;
   private final KeyPair signing;
   private final Edition edition;
+  private final Mailer mailer;
   private final RateLimit loginLimit = new RateLimit(20, 10 * 60_000);
   private final RateLimit publicLimit = new RateLimit(30, 60 * 60_000);
 
-  public Api(Config cfg, Db db, Archive archive, Validator validator, Outgoing outgoing, Inbox inbox, MailPoller mail, KeyPair signing, Edition edition) {
+  public Api(Config cfg, Db db, Archive archive, Validator validator, Outgoing outgoing, Inbox inbox, MailPoller mail, KeyPair signing, Edition edition, Mailer mailer) {
     this.cfg = cfg;
     this.db = db;
     this.archive = archive;
@@ -81,6 +83,7 @@ public final class Api {
     this.mail = mail;
     this.signing = signing;
     this.edition = edition;
+    this.mailer = mailer;
   }
 
   record OrgCtx(UUID org, String role, Auth.User user) {}
@@ -137,6 +140,9 @@ public final class Api {
           found(db.one("select id from organizations where id = ?", oid));
           ctx.json(integrityCheck(oid, u.label()));
         });
+        get("mail", this::adminMailGet);
+        put("mail", this::adminMailUpdate);
+        post("mail/test", this::adminMailTest);
       });
       post("me/2fa/start", this::twoFactorStart);
       post("me/2fa/enable", this::twoFactorEnable);
@@ -199,6 +205,14 @@ public final class Api {
           var o = org(ctx, "invoices.write");
           ctx.status(201).json(outgoing.creditNote(o.org, id(ctx), o.user));
         });
+        post("invoices/{id}/send-email", ctx -> {
+          var o = org(ctx, "invoices.write");
+          try {
+            ctx.json(outgoing.sendEmail(o.org, id(ctx), o.user, ip(ctx)));
+          } catch (jakarta.mail.MessagingException e) {
+            throw new Problem(502, "smtp_send_failed", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+          }
+        });
 
         get("inbox", this::inboxList);
         post("inbox", this::inboxUpload);
@@ -246,6 +260,10 @@ public final class Api {
         get("archive/checks", ctx -> ctx.json(db.query("select * from integrity_checks where org_id = ? order by created_at desc limit 20", org(ctx, "read").org)));
         get("archive/export", this::auditExport);
         get("edition", this::editionInfo);
+        get("smtp-status", ctx -> {
+          org(ctx, "read");
+          ctx.json(Map.of("enabled", db.one("select enabled from smtp_settings where id").get("enabled")));
+        });
         get("archive/info", ctx -> {
           var o = org(ctx, "read");
           var m = new LinkedHashMap<String, Object>(db.one("select count(*) as files, coalesce(sum(size), 0) as bytes, min(created_at) as first, "
@@ -771,6 +789,76 @@ public final class Api {
         + "(select ok from integrity_checks where org_id = o.id order by created_at desc limit 1) as last_check_ok, "
         + "(select created_at from integrity_checks where org_id = o.id order by created_at desc limit 1) as last_check_at "
         + "from organizations o order by o.created_at"));
+  }
+
+  private void adminMailGet(Context ctx) {
+    operator(ctx);
+    var row = new LinkedHashMap<>(db.one("select * from smtp_settings where id"));
+    row.put("passwordSet", row.remove("passwordEnc") != null);
+    ctx.json(row);
+  }
+
+  private void adminMailUpdate(Context ctx) {
+    var op = operator(ctx);
+    JsonNode b = json(ctx);
+    db.tx(c -> {
+      if (b.hasNonNull("host")) Db.update(c, "update smtp_settings set host = ? where id", text(b, "host"));
+      if (b.hasNonNull("port")) Db.update(c, "update smtp_settings set port = ? where id", b.get("port").asInt());
+      if (b.hasNonNull("encryption")) {
+        String enc = text(b, "encryption");
+        if (!Set.of("none", "starttls", "tls").contains(enc)) throw Problem.bad("invalid_encryption", "encryption must be none, starttls or tls");
+        Db.update(c, "update smtp_settings set encryption = ? where id", enc);
+      }
+      if (b.has("username")) Db.update(c, "update smtp_settings set username = ? where id", blankToNull(b.path("username").asText(null)));
+      if (b.has("fromName")) Db.update(c, "update smtp_settings set from_name = ? where id", blankToNull(b.path("fromName").asText(null)));
+      if (b.hasNonNull("fromEmail")) Db.update(c, "update smtp_settings set from_email = ? where id", text(b, "fromEmail"));
+      if (b.hasNonNull("password") && !b.get("password").asText().isEmpty()) {
+        requireMasterKey();
+        Db.update(c, "update smtp_settings set password_enc = ? where id", Crypto.encrypt(cfg.masterKey(), b.get("password").asText()));
+      }
+      if (b.hasNonNull("enabled")) {
+        boolean wantEnabled = b.get("enabled").asBoolean();
+        if (wantEnabled) {
+          var cur = Db.one(c, "select host, from_email from smtp_settings where id");
+          if (cur.get("host") == null || cur.get("fromEmail") == null) {
+            throw Problem.bad("smtp_incomplete", "Set the server address and sender address before enabling mail sending");
+          }
+        }
+        Db.update(c, "update smtp_settings set enabled = ? where id", wantEnabled);
+      }
+      Db.update(c, "update smtp_settings set updated_at = now() where id");
+      Audit.log(c, null, op.id(), op.label(), "admin.mail_settings_updated", null, Map.of(), ip(ctx));
+      return null;
+    });
+    ctx.status(204);
+  }
+
+  /**
+   * Sends a short test message, to {@code to} in the body or the operator's own address, and records
+   * the result. Any of host, port, encryption, username, fromEmail, fromName and password in the body
+   * overrides the saved value for this one test, so an edited-but-not-yet-saved form can be tried first.
+   */
+  private void adminMailTest(Context ctx) {
+    var op = operator(ctx);
+    requireMasterKey();
+    JsonNode b = ctx.body().isBlank() ? Json.MAPPER.createObjectNode() : json(ctx); // body is optional: no fields are required
+    String to = b.path("to").asText("").isBlank() ? op.email() : text(b, "to");
+    var settings = new java.util.HashMap<>(db.one("select * from smtp_settings where id"));
+    for (String f : List.of("host", "username", "fromEmail", "fromName", "encryption")) {
+      if (b.hasNonNull(f)) settings.put(f, b.path(f).asText());
+    }
+    if (b.hasNonNull("port")) settings.put("port", b.get("port").asInt());
+    if (b.hasNonNull("password") && !b.get("password").asText().isBlank()) settings.put("password", b.get("password").asText());
+    String error = null;
+    try {
+      mailer.send(settings, to, null, "Belegwerk: Testnachricht / test message",
+          "Diese Nachricht bestätigt, dass Belegwerk E-Mails über diesen Server versenden kann.\n\n"
+              + "This message confirms that Belegwerk can send email through this server.", null);
+    } catch (Exception e) {
+      error = e.getClass().getSimpleName() + ": " + e.getMessage();
+    }
+    db.update("update smtp_settings set last_test_at = now(), last_test_ok = ?, last_test_error = ? where id", error == null, error);
+    ctx.json(Map.of("ok", error == null, "error", error == null ? "" : error));
   }
 
   private static UUID uuid(String s) {

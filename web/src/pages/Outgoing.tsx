@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { Copy, Download, FileMinus, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, Download, FileMinus, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api, type Outgoing, type StoredReport } from "../api";
@@ -87,7 +87,7 @@ export function OutgoingDetail() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const toast = useToast();
-  const [confirm, setConfirm] = useState<"finalise" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<"finalise" | "delete" | "send-email" | null>(null);
   const [failed, setFailed] = useState<StoredReport | null>(null);
   const inv = useQuery({ queryKey: ["invoice", base, id], queryFn: () => api.get<Outgoing>(`${base}/invoices/${id}`) });
   const isDraft = inv.data?.status === "draft";
@@ -114,6 +114,14 @@ export function OutgoingDetail() {
       if (e instanceof ApiError && e.code === "validation_failed") setFailed(e.body.report as StoredReport);
     },
   });
+  // whether the instance has an outgoing mail server at all, so the button can say why it is disabled
+  // instead of letting everyone find out by clicking it
+  const smtpStatus = useQuery({ queryKey: ["smtp-status", base], queryFn: () => api.get<{ enabled: boolean }>(`${base}/smtp-status`) });
+  const sendEmail = useMutation({
+    mutationFn: () => api.post<Outgoing>(`${base}/invoices/${id}/send-email`),
+    onSuccess: () => { setConfirm(null); toast("ok", t("outgoing.emailSent", { email: inv.data?.data.buyer?.email })); refresh(); },
+    onError: () => setConfirm(null),
+  });
 
   if (inv.isPending) return <Loading rows={6} />;
   if (inv.error) return <ErrorState error={inv.error} retry={inv.refetch} />;
@@ -135,12 +143,18 @@ export function OutgoingDetail() {
           </>}
           {r.status === "finalised" && <Button onClick={() => act.mutate({ path: "status", body: { status: "sent" } })}>{t("outgoing.markSent")}</Button>}
           {(r.status === "finalised" || r.status === "sent") && <Button onClick={() => act.mutate({ path: "status", body: { status: "paid" } })}>{t("outgoing.markPaid")}</Button>}
+          {["finalised", "sent", "paid"].includes(r.status) && (
+            <Button onClick={() => setConfirm("send-email")} disabled={!d.buyer?.email || smtpStatus.data?.enabled === false}
+              title={!d.buyer?.email ? t("outgoing.noBuyerEmailHint") : smtpStatus.data?.enabled === false ? t("outgoing.smtpNotSetHint") : undefined}>
+              <Mail aria-hidden size={15} />{t("outgoing.sendEmail")}
+            </Button>
+          )}
           {["finalised", "sent", "paid"].includes(r.status) && r.typeCode === "380" && <Button onClick={() => act.mutate({ path: "credit-note" })}><FileMinus aria-hidden size={15} />{t("outgoing.creditNote")}</Button>}
           {r.status !== "draft" && <Button onClick={() => act.mutate({ path: "duplicate" })}><Copy aria-hidden size={15} />{t("outgoing.duplicate")}</Button>}
         </>} />
 
       <div className="flex flex-col gap-4">
-        {act.error && !failed && <Alert tone="bad">{errorText(t, act.error)}</Alert>}
+        {(act.error || sendEmail.error) && !failed && <Alert tone="bad">{errorText(t, act.error ?? sendEmail.error)}</Alert>}
         {failed && <Card title={t("outgoing.blockedTitle")}><Alert tone="bad">{t("outgoing.blockedText")}</Alert><div className="mt-4"><ReportView report={failed} /></div></Card>}
         {isDraft && preview.data && preview.data.missing.length > 0 && (
           <Alert tone="warn" title={t("editor.incomplete")}>{missingFieldsLabel(t, preview.data.missing)}</Alert>
@@ -224,6 +238,11 @@ export function OutgoingDetail() {
       <Dialog open={confirm === "delete"} onClose={() => setConfirm(null)} title={t("outgoing.deleteTitle")}
         footer={<><Button onClick={() => setConfirm(null)}>{t("common.cancel")}</Button><Button variant="danger" onClick={() => act.mutate({ path: "", method: "del" })}>{t("common.delete")}</Button></>}>
         <p className="text-base text-fg-2">{t("outgoing.deleteText")}</p>
+      </Dialog>
+      <Dialog open={confirm === "send-email"} onClose={() => setConfirm(null)} title={t("outgoing.sendEmailTitle")}
+        footer={<><Button onClick={() => setConfirm(null)}>{t("common.cancel")}</Button>
+          <Button variant="primary" disabled={sendEmail.isPending} onClick={() => sendEmail.mutate()}>{sendEmail.isPending ? t("outgoing.sending") : t("outgoing.sendEmail")}</Button></>}>
+        <p className="text-base text-fg-2">{t("outgoing.sendEmailText", { email: d.buyer?.email })}</p>
       </Dialog>
     </>
   );

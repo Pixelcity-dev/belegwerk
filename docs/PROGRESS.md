@@ -52,6 +52,16 @@ Test count: 132 backend tests; 8 browser tests (axe on 12 pages × 3 widths, cre
    them before pushing if your workflow requires it, e.g.
    `git rebase --exec 'git commit --amend --no-edit -S' --root`.
 
+## Server mail (C8)
+
+Operators configure one instance-wide SMTP server under Verwaltung (`/admin`): host, port, encryption
+(none, STARTTLS, TLS), credentials (password encrypted with the master key, never returned by the API),
+sender, enable switch and a test send that also works on an unsaved form. Finalised invoices can then be
+emailed to the buyer with the archived PDF attached (`POST /orgs/{org}/invoices/{id}/send-email`); a
+finalised invoice moves to Sent, and every send is audited (`invoice.emailed`). Backend tests: 138.
+Verified in a browser against a disposable GreenMail server. Not built: editable subject/body
+templates and a send log (rest of C8), per-organisation SMTP.
+
 ## Next
 
 1. Owner-enforced two-factor for all members; QR code in the 2FA setup.

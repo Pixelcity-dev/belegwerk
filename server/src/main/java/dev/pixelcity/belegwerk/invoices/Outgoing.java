@@ -12,7 +12,9 @@ import dev.pixelcity.belegwerk.engine.Generator;
 import dev.pixelcity.belegwerk.engine.InvoiceData;
 import dev.pixelcity.belegwerk.engine.Report;
 import dev.pixelcity.belegwerk.engine.Validator;
+import dev.pixelcity.belegwerk.mail.Mailer;
 import dev.pixelcity.belegwerk.web.Problem;
+import jakarta.mail.MessagingException;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -29,12 +31,14 @@ public final class Outgoing {
   private final Archive archive;
   private final Validator validator;
   private final Edition edition;
+  private final Mailer mailer;
 
-  public Outgoing(Db db, Archive archive, Validator validator, Edition edition) {
+  public Outgoing(Db db, Archive archive, Validator validator, Edition edition, Mailer mailer) {
     this.db = db;
     this.archive = archive;
     this.validator = validator;
     this.edition = edition;
+    this.mailer = mailer;
   }
 
   public record Preview(Generator.Totals totals, Report report, java.util.List<String> missing) {}
@@ -185,6 +189,39 @@ public final class Outgoing {
     var cn = new InvoiceData("381", null, LocalDate.now(), null, d.deliveryDate(), d.periodStart(), d.periodEnd(), d.currency(),
         d.buyerReference(), d.orderReference(), d.number(), d.issueDate(), d.paymentTerms(), null, null, d.buyer(), null, d.lines());
     return create(org, u, cn, id);
+  }
+
+  /**
+   * Emails the ZUGFeRD PDF to the buyer through the instance's SMTP server. Moves a finalised invoice
+   * to "sent"; an invoice already sent or paid can be re-sent (for example after a bounce) without
+   * changing its status. Never touches the archived files themselves, only reads and attaches them.
+   */
+  public Map<String, Object> sendEmail(UUID orgId, UUID id, Auth.User u, String ip) throws MessagingException {
+    var inv = db.one("select * from invoices_outgoing where id = ? and org_id = ?", id, orgId);
+    if (inv == null) throw Problem.notFound();
+    String status = (String) inv.get("status");
+    if (!Set.of("finalised", "sent", "paid").contains(status)) throw new Problem(409, "invalid_transition", "Only finalised invoices can be emailed");
+    var smtp = db.one("select enabled, host, port, encryption, username, password_enc, from_email, from_name from smtp_settings where id");
+    if (!(Boolean) smtp.get("enabled")) {
+      throw new Problem(503, "smtp_not_configured", "No outgoing mail server is configured; ask the instance operator to set one up under Verwaltung");
+    }
+    InvoiceData d = Json.MAPPER.convertValue(inv.get("data"), InvoiceData.class);
+    String toEmail = d.buyer() == null ? null : d.buyer().email();
+    if (toEmail == null || toEmail.isBlank()) throw Problem.bad("no_buyer_email", "The buyer has no email address on file");
+    byte[] pdf = archive.read((String) db.one("select sha256 from documents where id = ?", inv.get("pdfDocumentId")).get("sha256"));
+
+    boolean en = "en".equals(u.language());
+    String number = (String) inv.get("number");
+    String subject = (en ? "Your invoice " : "Ihre Rechnung ") + number;
+    String seller = d.seller() == null ? "" : "\n" + d.seller().name();
+    String body = en
+        ? "Dear Sir or Madam,\n\nplease find the invoice " + number + " attached.\n\nKind regards," + seller
+        : "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie die Rechnung " + number + ".\n\nMit freundlichen Grüßen," + seller;
+    mailer.send(smtp, toEmail, d.buyer().name(), subject, body, new Mailer.Attachment(number + ".pdf", "application/pdf", pdf));
+
+    if ("finalised".equals(status)) setStatus(orgId, id, u, "sent", ip);
+    db.tx(c -> { Audit.log(c, orgId, u.id(), u.label(), "invoice.emailed", id.toString(), Map.of("to", toEmail), ip); return null; });
+    return db.one("select * from invoices_outgoing where id = ? and org_id = ?", id, orgId);
   }
 
   public static UUID saveReport(Connection c, UUID org, String source, Report r, UUID user) throws SQLException {

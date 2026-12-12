@@ -177,7 +177,14 @@
       "finalise": "Rechnung abgeschlossen und archiviert",
       "sent": "Als versendet markiert",
       "paid": "Als bezahlt markiert"
-    }
+    },
+    "sendEmail": "Per E-Mail senden",
+    "sending": "Wird gesendet",
+    "sendEmailTitle": "Rechnung per E-Mail senden",
+    "sendEmailText": "Die Rechnung wird als PDF an {{email}} gesendet.",
+    "emailSent": "E-Mail an {{email}} gesendet",
+    "noBuyerEmailHint": "Der Kunde hat keine E-Mail-Adresse hinterlegt.",
+    "smtpNotSetHint": "Kein Mailserver eingerichtet. Unter Verwaltung einrichten."
   },
   "editor": {
     "newTitle": "Neue Rechnung",
@@ -381,7 +388,9 @@
       "user.two_factor_enabled": "Zwei-Faktor aktiviert",
       "user.two_factor_disabled": "Zwei-Faktor deaktiviert",
       "admin.user_unlocked": "Benutzer entsperrt (Verwaltung)",
-      "admin.two_factor_reset": "Zwei-Faktor zurückgesetzt (Verwaltung)"
+      "admin.two_factor_reset": "Zwei-Faktor zurückgesetzt (Verwaltung)",
+      "admin.mail_settings_updated": "Mail-Einstellungen geändert (Verwaltung)",
+      "invoice.emailed": "Rechnung per E-Mail versendet"
     }
   },
   "settings": {
@@ -660,7 +669,12 @@
     "two_factor_active": "Zwei-Faktor-Authentifizierung ist bereits aktiv.",
     "two_factor_inactive": "Zwei-Faktor-Authentifizierung ist nicht aktiv.",
     "two_factor_not_started": "Starten Sie zuerst die Einrichtung.",
-    "limit_reached": "Das Limit dieser Ausgabe ist erreicht. Die Cloud-Ausgabe hat keine Limits."
+    "limit_reached": "Das Limit dieser Ausgabe ist erreicht. Die Cloud-Ausgabe hat keine Limits.",
+    "smtp_not_configured": "Es ist kein Mailserver für den Versand eingerichtet. Bitten Sie die Betreiberin oder den Betreiber, einen unter Verwaltung einzurichten.",
+    "smtp_send_failed": "Die E-Mail konnte nicht gesendet werden.",
+    "smtp_incomplete": "Server- und Absenderadresse müssen gesetzt sein, bevor der Versand aktiviert werden kann.",
+    "invalid_encryption": "Unbekannte Verschlüsselung.",
+    "no_buyer_email": "Der Kunde hat keine E-Mail-Adresse hinterlegt."
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -745,5 +759,27 @@
     "resetText": "{{name}} verliert die Zwei-Faktor-Authentifizierung und wird überall abgemeldet. Tun Sie das nur, wenn die Person ihre Identität nachgewiesen hat.",
     "resetDone": "Zwei-Faktor zurückgesetzt",
     "note": "Alle Aktionen werden im Audit-Log festgehalten. Benutzer lassen sich hier nicht löschen: Belege und Audit-Einträge verweisen auf sie."
+  },
+  "smtp": {
+    "host": "SMTP-Server",
+    "title": "E-Mail-Versand (SMTP)",
+    "description": "Server für den Versand von E-Mails, zum Beispiel um Rechnungen direkt an Kunden zu senden.",
+    "encryption": "Verschlüsselung",
+    "encryptionNone": "Keine",
+    "encryptionStarttls": "STARTTLS",
+    "encryptionTls": "TLS (implizit)",
+    "usernameHint": "Leer lassen, wenn der Server keine Anmeldung verlangt.",
+    "passwordSetHint": "Ein Passwort ist gespeichert. Leer lassen, um es zu behalten.",
+    "fromEmail": "Absenderadresse",
+    "fromEmailHint": "Erscheint als Absender der gesendeten E-Mails.",
+    "fromName": "Absendername",
+    "enabled": "E-Mail-Versand aktiv",
+    "enabledHint": "Erst wenn aktiv, können Rechnungen per E-Mail versendet werden.",
+    "test": "Testen",
+    "testing": "Wird getestet",
+    "testOk": "Verbindung erfolgreich. Eine Testnachricht wurde gesendet.",
+    "testFailed": "Verbindung fehlgeschlagen: {{error}}",
+    "lastTest": "Letzter Test: {{date}}",
+    "neverTested": "Noch nicht getestet"
   }
 }

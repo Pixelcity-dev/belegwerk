@@ -30,7 +30,7 @@ Built when a user needs it. Brief IDs in brackets.
 | XRechnung 4.0 preview (V8) | Not final; add when KoSIT publishes the configuration |
 | Leitweg-ID requirement setting (V8) | KoSIT already enforces BR-DE-15 (buyer reference) |
 | Allowances and charges, line discounts, attachments in the editor (C2) | Model supports adding them; editor does not yet |
-| PDF template editor (C6), email sending (C8), CSV bulk import (C9) | Mustang's official visualisation is used for PDFs |
+| PDF template editor (C6), CSV bulk import (C9) | Mustang's official visualisation is used for PDFs |
 | Saved parties and CSV import (C7), supplier master data (I7) | Buyer is entered per invoice |
 | UBL→CII conversion with loss list (R2), embed XML into an existing PDF (R3) | CII→UBL ships |
 | DATEV export (I9) | Paid cloud feature, private module. Needs confirmed format details from the user first |

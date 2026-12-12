@@ -2,6 +2,8 @@
 package dev.pixelcity.belegwerk.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.icegreen.greenmail.junit5.GreenMailExtension;
+import com.icegreen.greenmail.util.ServerSetupTest;
 import dev.pixelcity.belegwerk.Config;
 import dev.pixelcity.belegwerk.Json;
 import dev.pixelcity.belegwerk.TestDb;
@@ -15,6 +17,7 @@ import dev.pixelcity.belegwerk.engine.TestEnv;
 import dev.pixelcity.belegwerk.inbox.Inbox;
 import dev.pixelcity.belegwerk.inbox.MailPoller;
 import dev.pixelcity.belegwerk.invoices.Outgoing;
+import dev.pixelcity.belegwerk.mail.Mailer;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,6 +25,7 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.io.ByteArrayOutputStream;
 import java.net.CookieManager;
@@ -52,6 +56,8 @@ class ApiTest {
   static String finalisedId;
   // 9 invoices per month: the earlier tests finalise 8, so exactly one more fits. Members 4: owner, Max, 2 invitations.
   static final Edition EDITION = new Edition("test", 4, 9, 1, 1);
+  @RegisterExtension
+  static GreenMailExtension smtp = new GreenMailExtension(ServerSetupTest.SMTP);
 
   record Res(int status, JsonNode json, byte[] bytes) {}
 
@@ -96,8 +102,9 @@ class ApiTest {
     var validator = TestEnv.validator();
     var archive = new Archive(data.resolve("archive"));
     var inbox = new Inbox(db, archive, validator, cfg.maxUploadBytes());
-    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator, EDITION), inbox,
-        new MailPoller(db, inbox, cfg.masterKey(), cfg.maxUploadBytes()), Crypto.signingKey(data.resolve("keys")), EDITION);
+    var mailer = new Mailer(cfg.masterKey());
+    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator, EDITION, mailer), inbox,
+        new MailPoller(db, inbox, cfg.masterKey(), cfg.maxUploadBytes()), Crypto.signingKey(data.resolve("keys")), EDITION, mailer);
     app = api.create().start(0);
     base = "http://localhost:" + app.port();
     owner = new Client();
@@ -368,4 +375,53 @@ class ApiTest {
     assertEquals(2L, TestDb.db().one("select count(*) as n from audit_log where action in ('admin.user_unlocked', 'admin.two_factor_reset')").get("n"));
   }
 
+  @Test @Order(16)
+  void smtpSettingsAndInvoiceSendEmail() throws Exception {
+    // operator-only, and refuses clearly before it is set up. A fresh login, not the shared `member`
+    // client: an earlier test (operator 2FA reset) revokes every session of that same user account.
+    var nonOperator = new Client();
+    assertEquals(200, nonOperator.send("POST", "/api/v1/auth/login", Map.of("email", "max@beispiel.invalid", "password", "noch-ein-langes-passwort")).status());
+    assertEquals(403, nonOperator.get("/api/v1/admin/mail").status());
+    assertFalse(owner.get("/api/v1/orgs/" + org + "/smtp-status").json().get("enabled").asBoolean());
+    String finalised = null;
+    for (var i : owner.get("/api/v1/orgs/" + org + "/invoices?status=finalised").json()) { finalised = i.get("id").asText(); break; }
+    assertNotNull(finalised, "an earlier test leaves at least one finalised invoice");
+    var blocked = owner.send("POST", "/api/v1/orgs/" + org + "/invoices/" + finalised + "/send-email", null);
+    assertEquals(503, blocked.status());
+    assertEquals("smtp_not_configured", blocked.json().get("code").asText());
+
+    // enabling without the required fields first is refused; nothing is half-configured silently
+    assertEquals(400, owner.send("PUT", "/api/v1/admin/mail", Map.of("enabled", true)).status());
+    assertEquals(204, owner.send("PUT", "/api/v1/admin/mail", Map.ofEntries(Map.entry("host", "127.0.0.1"), Map.entry("port", smtp.getSmtp().getPort()),
+        Map.entry("encryption", "none"), Map.entry("fromEmail", "rechnung@beispiel.invalid"), Map.entry("fromName", "Beispiel Software GmbH"))).status());
+    assertEquals(204, owner.send("PUT", "/api/v1/admin/mail", Map.of("enabled", true)).status());
+    assertFalse(owner.get("/api/v1/admin/mail").json().has("passwordEnc"), "the password is never exposed");
+
+    var test = owner.send("POST", "/api/v1/admin/mail/test", null);
+    assertTrue(test.json().get("ok").asBoolean(), () -> test.json().toString());
+    assertTrue(owner.get("/api/v1/orgs/" + org + "/smtp-status").json().get("enabled").asBoolean());
+    assertEquals(1, smtp.getReceivedMessages().length);
+
+    // a finalised invoice can be emailed to its buyer; status moves to sent, the PDF arrives attached
+    var before = owner.get("/api/v1/orgs/" + org + "/invoices/" + finalised).json();
+    assertEquals("finalised", before.get("status").asText());
+    var sentRes = owner.send("POST", "/api/v1/orgs/" + org + "/invoices/" + finalised + "/send-email", null);
+    assertEquals(200, sentRes.status(), () -> sentRes.json().toString());
+    assertEquals("sent", sentRes.json().get("status").asText());
+    assertEquals(2, smtp.getReceivedMessages().length);
+    var invoiceMail = smtp.getReceivedMessages()[1];
+    assertEquals("einkauf@kunde.invalid", ((jakarta.mail.internet.InternetAddress) invoiceMail.getAllRecipients()[0]).getAddress());
+    assertTrue(invoiceMail.getContentType().startsWith("multipart/"));
+
+    // re-sending an already-sent invoice is allowed (for example after a bounce) and does not change its status again
+    assertEquals("sent", owner.send("POST", "/api/v1/orgs/" + org + "/invoices/" + finalised + "/send-email", null).json().get("status").asText());
+    assertEquals(3, smtp.getReceivedMessages().length);
+
+    // a draft has no number or archived PDF yet and cannot be emailed
+    var draft = owner.send("POST", "/api/v1/orgs/" + org + "/invoices", sampleDraft()).json().get("id").asText();
+    assertEquals(409, owner.send("POST", "/api/v1/orgs/" + org + "/invoices/" + draft + "/send-email", null).status());
+
+    assertEquals(java.util.List.of(), TestDb.db().tx(Audit::verify));
+    assertEquals(2L, TestDb.db().one("select count(*) as n from audit_log where action = 'invoice.emailed' and org_id = ?::uuid", org).get("n"));
+  }
 }

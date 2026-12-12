@@ -14,6 +14,7 @@ import dev.pixelcity.belegwerk.engine.Validator;
 import dev.pixelcity.belegwerk.inbox.Inbox;
 import dev.pixelcity.belegwerk.inbox.MailPoller;
 import dev.pixelcity.belegwerk.invoices.Outgoing;
+import dev.pixelcity.belegwerk.mail.Mailer;
 import dev.pixelcity.belegwerk.web.Api;
 
 import java.nio.file.Files;
@@ -77,8 +78,9 @@ public final class Main {
     var signing = Crypto.signingKey(cfg.dataDir().resolve("keys"));
     var inbox = new Inbox(db, archive, validator, cfg.maxUploadBytes());
     var mail = new MailPoller(db, inbox, cfg.masterKey(), cfg.maxUploadBytes());
+    var mailer = new Mailer(cfg.masterKey());
     var edition = Edition.load();
-    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator, edition), inbox, mail, signing, edition);
+    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator, edition, mailer), inbox, mail, signing, edition, mailer);
 
     var ses = Executors.newScheduledThreadPool(2);
     if (cfg.masterKey() != null) mail.start(ses);

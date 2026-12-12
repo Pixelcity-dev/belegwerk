@@ -44,7 +44,7 @@ export function SettingsPage() {
   );
 }
 
-function Section({ title, description, children, onSubmit, saving, dirty, error, readOnly }: {
+export function Section({ title, description, children, onSubmit, saving, dirty, error, readOnly }: {
   title: string; description?: string; children: ReactNode; onSubmit?: (e: FormEvent) => void; saving?: boolean; dirty?: boolean; error?: unknown; readOnly?: boolean;
 }) {
   const { t } = useTranslation();
