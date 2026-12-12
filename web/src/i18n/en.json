@@ -1,0 +1,250 @@
+{
+  "common": {
+    "actions": "Actions", "all": "All", "amount": "Amount", "back": "Back", "cancel": "Cancel", "copied": "Copied to the clipboard",
+    "copy": "Copy", "counterparty": "Business partner", "date": "Date", "delete": "Delete", "details": "Details", "direction": "Direction",
+    "document": "Document", "download": "Download", "edit": "Edit", "filter": "Filter", "loadFailed": "Data could not be loaded",
+    "loading": "Loading", "retry": "Try again", "search": "Search", "status": "Status", "time": "Time",
+    "typeToConfirm": "Type “{{text}}” to confirm", "updated": "updated"
+  },
+  "nav": {
+    "main": "Main navigation", "overview": "Overview", "invoices": "Invoices", "outgoing": "Outgoing", "incoming": "Incoming", "validate": "Validate",
+    "archive": "Archive", "audit": "Audit log", "settings": "Settings", "skip": "Skip to content", "open": "Open navigation",
+    "close": "Close navigation", "collapse": "Collapse sidebar", "expand": "Expand sidebar", "breadcrumbs": "Breadcrumbs",
+    "organisation": "Organisation", "language": "Switch language", "logout": "Sign out", "source": "Source code (AGPL-3.0)", "license": "Licence: AGPL-3.0"
+  },
+  "auth": {
+    "loginTitle": "Sign in", "loginText": "Sign in with your Belegwerk account.", "email": "Email address", "password": "Password",
+    "login": "Sign in", "name": "Name", "passwordRule": "At least 12 characters. A passphrase of several words is secure and easy to remember.",
+    "toPublicValidator": "Validate an e-invoice without signing in"
+  },
+  "setup": {
+    "title": "Set up Belegwerk", "progress": "Setup progress", "step1": "Account and organisation", "step2": "Company details", "step3": "Check",
+    "intro": "Create the first account. It becomes the owner and manages this instance.", "orgName": "Organisation name",
+    "create": "Create account", "companyTitle": "Company details", "continue": "Continue",
+    "companyText": "These details appear as the seller on every outgoing invoice. XRechnung requires an address, contact person, phone, email and a tax number or VAT ID.",
+    "checkTitle": "Check a sample invoice", "checkText": "Belegwerk creates a sample invoice with your company details and checks it with the official KoSIT validator.",
+    "sampleTotal": "Sample invoice total: {{amount}}", "finish": "Go to overview"
+  },
+  "invite": {
+    "title": "Accept invitation", "invalid": "Invitation not valid", "invalidText": "This link has expired, was revoked or was already used. Please ask for a new invitation.",
+    "text": "You have been invited to {{org}} as {{role}}.", "signInFirst": "An account with this email address already exists. Sign in first, then open the link again.",
+    "accept": "Accept invitation"
+  },
+  "dashboard": {
+    "title": "Overview", "range": "Period", "lastDays_one": "Last day", "lastDays_other": "Last {{count}} days",
+    "issued": "Issued", "received": "Received", "errorRate": "Error rate", "archived": "Archived documents",
+    "ofValidations_one": "of {{count}} validation", "ofValidations_other": "of {{count}} validations",
+    "vsPrev": "vs previous period", "inPeriod": "in period", "unchanged": "unchanged", "points": "pts",
+    "activity": "Activity", "topErrors": "Most frequent errors", "noErrors": "No errors", "noErrorsText": "No errors were reported in the last {{count}} days.",
+    "waitingReview": "Waiting for review", "queueEmpty": "Nothing to review", "queueEmptyText": "New incoming invoices appear here once they have been received and validated.",
+    "drafts": "Drafts", "noDrafts": "No drafts", "recent": "Recently processed", "noRecent": "No documents yet",
+    "noRecentText": "Create an invoice or upload an incoming invoice.",
+    "system": "System status", "validator": "Validator", "mail": "Mailboxes", "noMailbox": "No mailbox", "lastPoll": "Last fetched",
+    "mailFailing_one": "{{count}} mailbox with errors", "mailFailing_other": "{{count}} mailboxes with errors",
+    "integrity": "Archive integrity", "notChecked": "Not checked yet",
+    "filesChecked_one": "{{count}} file checked", "filesChecked_other": "{{count}} files checked",
+    "storage": "Storage", "files_one": "{{count}} file", "files_other": "{{count}} files"
+  },
+  "chart": { "asTable": "Show as table", "asChart": "Show as chart", "summary": "Totals in period: {{items}}" },
+  "outgoing": {
+    "title": "Outgoing invoices", "description": "Invoices you issue. Finalised invoices are immutable and archived.",
+    "new": "New invoice", "search": "Search number or customer", "empty": "No invoices yet", "emptyText": "Create your first invoice. Belegwerk checks it with the official validator before it is finalised.",
+    "number": "Number", "type": "Type", "buyer": "Customer", "issueDate": "Invoice date", "gross": "Gross", "noBuyer": "No customer",
+    "draftTitle": "{{type}}: draft", "details": "Details", "finalisedAt": "Finalised on", "totalsAfterFinalise": "Totals are fixed when the invoice is finalised.",
+    "files": "Files", "downloadXml": "XRechnung (XML)", "downloadPdf": "ZUGFeRD (PDF)", "downloadReadable": "Readable PDF", "downloadUbl": "As UBL",
+    "validatedWith": "Checked with {{engine}}", "readable": "Readable view", "lines": "Line items",
+    "finalise": "Finalise", "finalising": "Checking and finalising", "finaliseTitle": "Finalise invoice",
+    "finaliseText": "Belegwerk assigns the next invoice number, creates XRechnung and ZUGFeRD and checks both with the official KoSIT validator. Afterwards the invoice cannot be changed; corrections are made with a credit note.",
+    "blockedTitle": "Cannot finalise", "blockedText": "The invoice did not pass the official validation. No invoice number was used. Correct the points listed and try again.",
+    "markSent": "Mark as sent", "markPaid": "Mark as paid", "creditNote": "Create credit note", "duplicate": "Duplicate",
+    "deleteTitle": "Delete draft", "deleteText": "The draft is deleted permanently. Finalised invoices cannot be deleted.",
+    "done": { "finalise": "Invoice finalised and archived", "sent": "Marked as sent", "paid": "Marked as paid" }
+  },
+  "editor": {
+    "newTitle": "New invoice", "editTitle": "Edit {{type}}", "description": "Totals and the validation result update while you type.",
+    "saveDraft": "Save draft", "notDraft": "This invoice is finalised and can no longer be edited.",
+    "leaveWarning": "You have unsaved changes. Leave the page anyway?",
+    "seller": "Seller", "sellerIncomplete": "Company details incomplete", "completeSeller": "Complete company details",
+    "buyer": "Customer", "buyerName": "Customer name", "buyerVat": "Customer VAT ID", "buyerEmail": "Email address for invoices",
+    "buyerEmailHint": "Customer electronic address (BT-49), required in XRechnung.",
+    "invoiceData": "Invoice details", "dueDate": "Due date", "dueHint": "Leave empty for {{days}} days after the invoice date.",
+    "deliveryDate": "Delivery date", "buyerReference": "Buyer reference or Leitweg-ID", "buyerReferenceHint": "Required in XRechnung (BT-10). Public-sector buyers give you their Leitweg-ID.",
+    "orderReference": "Order number", "precedingInvoice": "Refers to invoice", "paymentTerms": "Payment terms",
+    "paymentTermsDefault": "Leave empty for: {{text}}", "note": "Note",
+    "addLine": "Add line", "lineN": "Line {{n}}", "removeLine": "Remove line {{n}}", "noLines": "No line items",
+    "item": "Description", "quantity": "Quantity", "unit": "Unit", "unitPrice": "Unit price", "netHint": "net",
+    "vatCategory": "VAT", "vatRate": "Rate in %", "exemptionReason": "Exemption reason", "exemptionHint": "Required when no VAT is charged, for example “Reverse charge”.",
+    "totals": "Totals", "net": "Net", "vat": "VAT", "vatAt": "VAT {{rate}} %", "gross": "Gross",
+    "totalsPending": "Totals appear once every line has a quantity, price and VAT rate.",
+    "roundingNote": "Rounded per EN 16931: per line, then per VAT rate.",
+    "check": "Validation", "incomplete": "Still incomplete", "checkNote": "Preview with the official KoSIT validator. The invoice is checked again when it is finalised.",
+    "showIssues": "Show findings", "hideIssues": "Hide findings"
+  },
+  "inbox": {
+    "title": "Incoming invoices", "description": "Invoices received from mailboxes and uploads. Every file is validated and archived unchanged.",
+    "upload": "Upload invoices", "processing": "Files are being validated and archived", "uploadResult": "{{created}} new, {{duplicate}} duplicate, {{skipped}} skipped",
+    "search": "Search supplier, number or file", "empty": "No incoming invoices", "emptyText": "Upload invoices or set up a mailbox so that Belegwerk collects them automatically.",
+    "setupMailbox": "Set up mailbox", "supplier": "Supplier", "supplierVat": "Supplier VAT ID", "source": "Source", "receivedAt": "Received",
+    "file": "File", "possibleDuplicate": "Possible duplicate", "downloadOriginal": "Download original",
+    "approve": "Approve", "secondApproval": "Second approval", "reject": "Reject", "rejectTitle": "Reject invoice",
+    "reason": "Reason", "reasonHint": "The reason is stored in the audit log.",
+    "duplicateTitle": "Possible duplicate", "duplicateLink": "Open the invoice with the same number, date and amount",
+    "fourEyesTitle": "Four-eyes principle", "fourEyesText": "First approval by {{name}}. A second person must approve.",
+    "secondPersonNeeded": "You have already approved. The second approval must come from someone else.",
+    "fourEyesOn": "The four-eyes principle is on.",
+    "invalidTitle": "Invoice not valid", "invalidText": "This file did not pass validation. Reject it and ask the supplier for a corrected e-invoice.",
+    "rejectedBy": "Rejected by {{name}} on {{date}}", "approvedBy": "Approved by {{name}} on {{date}}",
+    "done": { "approved": "Invoice approved", "in_review": "First approval given", "rejected": "Invoice rejected" }
+  },
+  "validate": {
+    "title": "Validate", "description": "Check XRechnung and ZUGFeRD files with the official KoSIT validator. Several files and ZIP archives are supported.",
+    "running": "Files are being validated", "skipped": "{{name}} was skipped: unsupported format.",
+    "history": "Validation history", "noHistory": "No validations yet", "noHistoryText": "Results appear here. The files themselves are not stored when validating.",
+    "reportTitle": "Validation report",
+    "publicTitle": "Validate an e-invoice", "publicDescription": "Check free of charge whether an XRechnung or ZUGFeRD file meets the official rules.",
+    "privacyTitle": "Privacy", "privacyText": "The file is checked in memory only and discarded afterwards. It is neither stored nor logged."
+  },
+  "report": {
+    "counts": "{{errors}} errors, {{warnings}} warnings", "format": "Format", "container": "File", "number": "Invoice number", "seller": "Seller",
+    "gross": "Gross amount", "engine": "Checked with", "sha": "SHA-256", "noIssues": "No findings.", "issues": "Findings",
+    "severity": "Severity", "rule": "Rule", "message": "Message", "location": "Location", "line": "Line {{line}}",
+    "file": "File", "result": "Result", "errorsCol": "Errors",
+    "notEinvoiceTitle": "Not a valid e-invoice for B2B",
+    "notEinvoiceText": "Since 2025 companies must be able to receive e-invoices; a PDF without structured data, or the ZUGFeRD profiles MINIMUM and BASIC-WL, do not meet EN 16931. Ask the sender for an XRechnung or a ZUGFeRD file with profile EN 16931 or higher.",
+    "containers": { "xml": "XML", "pdf": "PDF with embedded XML" }
+  },
+  "archive": {
+    "title": "Archive", "description": "All originals, unchanged and stored once. Every file is recorded in a hash chain.",
+    "verify": "Verify integrity", "verifying": "Verifying", "export": "Auditor export",
+    "integrity": "Integrity", "integrityFailed": "Integrity check failed", "neverChecked": "Not checked yet. The check runs automatically every day.",
+    "lastCheck": "Last check", "intact": "Unchanged", "tampered": "Mismatch found", "checkedFiles": "Files checked",
+    "scheduleNote": "Every day Belegwerk recomputes the checksums of all files and the hash chain.",
+    "storage": "Storage", "files": "Files", "size": "Size", "retention": "Retention",
+    "retentionYears_one": "{{count}} year from year end", "retentionYears_other": "{{count}} years from year end",
+    "fingerprint": "Signing key",
+    "exportNote": "The auditor export contains all files, an index, checksums and a signed summary. It can be verified with “belegwerk verify-export”.",
+    "search": "Search file, number, partner or checksum", "allDirections": "All directions",
+    "empty": "The archive is empty", "emptyText": "Finalised and received invoices are stored here automatically.",
+    "file": "File", "storedAt": "Archived", "retainUntil": "Retain until"
+  },
+  "audit": {
+    "title": "Audit log", "description": "Every security-relevant and data-changing action, chained and unchangeable.",
+    "empty": "No entries yet", "actor": "Who", "action": "Action", "detail": "Details", "ip": "IP address", "hash": "Hash", "more": "Load older entries",
+    "note": "Each entry contains the hash of the previous one. Any later change would break the chain.",
+    "actions": {
+      "instance.setup": "Instance set up", "auth.login": "Sign-in", "user.profile_updated": "Profile changed", "user.password_changed": "Password changed",
+      "org.settings_updated": "Settings changed", "member.invited": "Member invited", "member.joined": "Member joined",
+      "member.role_changed": "Role changed", "member.removed": "Member removed", "member.invitation_revoked": "Invitation revoked",
+      "invoice.draft_created": "Draft created", "invoice.draft_deleted": "Draft deleted", "invoice.finalised": "Invoice finalised",
+      "invoice.sent": "Marked as sent", "invoice.paid": "Marked as paid", "invoice.cancelled": "Invoice cancelled",
+      "inbox.received": "Invoice received", "inbox.first_approval": "First approval", "inbox.approved": "Invoice approved", "inbox.rejected": "Invoice rejected",
+      "archive.integrity_ok": "Integrity confirmed", "archive.integrity_failed": "Integrity failure", "archive.exported": "Auditor export created",
+      "mailbox.created": "Mailbox created", "mailbox.updated": "Mailbox changed", "mailbox.deleted": "Mailbox deleted"
+    }
+  },
+  "settings": {
+    "title": "Settings", "sections": "Sections", "language": "Language", "save": "Save", "saving": "Saving", "saved": "Saved",
+    "unsaved": "Unsaved changes", "leaveWarning": "You have unsaved changes. Leave the page anyway?",
+    "readOnly": "Your role does not allow changes in this section.",
+    "tabs": { "profil": "Profile", "unternehmen": "Company", "rechnungen": "Invoices and validation", "mitglieder": "Members", "postfaecher": "Mailboxes", "archiv": "Archive" }
+  },
+  "profile": {
+    "title": "Profile", "reduceMotion": "Reduce motion", "reduceMotionHint": "Turns off transitions. The system setting is respected as well.",
+    "password": "Change password", "currentPassword": "Current password", "newPassword": "New password",
+    "passwordNote": "After the change, all other sessions are signed out.", "passwordChanged": "Password changed",
+    "sessions": "Active sessions", "device": "Device", "since": "Signed in since", "thisSession": "This session", "revoke": "Sign out"
+  },
+  "company": {
+    "description": "Seller details for outgoing invoices.", "name": "Company name", "street": "Street and number", "zip": "Postcode", "city": "City",
+    "country": "Country", "countryHint": "ISO code, for example DE", "vatId": "VAT ID", "vatIdHint": "For example DE123456789", "taxId": "Tax number",
+    "email": "Email address for invoices", "emailHint": "Electronic address (BT-34), required in XRechnung.",
+    "contactName": "Contact person", "contactPhone": "Phone", "contactEmail": "Contact email",
+    "iban": "IBAN", "ibanHint": "The check digits are verified when you save.", "bic": "BIC"
+  },
+  "invoiceSettings": {
+    "description": "Defaults for new invoices and how strict validation is.", "paymentDays": "Payment term in days", "paymentTerms": "Default payment terms",
+    "numberPattern": "Number sequence", "patternExample": "Next number for example: {{example}}", "patternHelp": "Placeholders: {YYYY}, {YY} and {NNNN} for the counter.",
+    "xmlSyntax": "XRechnung syntax", "xmlSyntaxHint": "A ZUGFeRD PDF is always created as well.", "cii": "UN/CEFACT CII", "ubl": "OASIS UBL",
+    "warningsAsErrors": "Treat warnings as errors", "warningsAsErrorsHint": "Invoices with validator warnings are then considered invalid.",
+    "fourEyes": "Four-eyes principle for incoming invoices", "fourEyesHint": "Approvals require two different people."
+  },
+  "archiveSettings": {
+    "description": "The minimum time documents are kept.", "adviserTitle": "Please confirm the period with your tax adviser",
+    "adviserText": "8 years from the end of the calendar year is common. Legal periods can change; Belegwerk does not give tax advice.",
+    "years": "Retention period in years", "yearsHint": "Applies to newly archived documents.",
+    "noDeletion": "In this version archived documents are never deleted, not even after the period ends."
+  },
+  "members": {
+    "role": "Role", "roleOf": "Role of {{name}}", "you": "(you)", "roleChanged": "Role changed. The person is signed out and signs in again with the new role.",
+    "rolesHelp": "Owners and administrators manage settings and members. Members create, validate and approve. Viewers can only read. Auditors see the archive and audit log and may export.",
+    "invite": "Invite member", "inviteText": "Belegwerk creates an invitation link that is valid for 7 days. Send it to the person yourself.",
+    "linkTitle": "Invitation link created", "linkText": "This link is shown only now.", "pending": "Pending invitations",
+    "expires": "valid until {{date}}", "revoke": "Revoke", "remove": "Remove", "removeName": "Remove {{name}}",
+    "removeTitle": "Remove member", "removeText": "{{name}} loses access to this organisation. Documents already created are kept."
+  },
+  "mailbox": {
+    "add": "Add mailbox", "addText": "Belegwerk fetches unread messages over IMAP and takes XML, PDF and ZIP attachments. The password is stored encrypted.",
+    "empty": "No mailbox set up", "emptyText": "Set up a dedicated mailbox for invoices, for example invoices@your-company.com.",
+    "name": "Label", "host": "IMAP server", "port": "Port", "username": "User name", "password": "Password",
+    "passwordHint": "Encrypted with the instance key and never shown again.", "folder": "Folder", "processedFolder": "Move to",
+    "processedFolderHint": "Optional. Processed messages are moved to this folder.", "pollMinutes": "Fetch interval in minutes",
+    "tls": "Encrypted connection (IMAPS)", "tlsHint": "Turn off only for a local test server.",
+    "created": "Mailbox created", "test": "Test connection", "testOk": "Connection successful", "testFailed": "Connection failed: {{error}}",
+    "pollNow": "Fetch now", "polled_one": "{{count}} file taken over", "polled_other": "{{count}} files taken over",
+    "pause": "Pause", "resume": "Resume", "paused": "Paused", "active": "Active", "neverPolled": "not fetched yet",
+    "stats_one": "{{count}} file taken over, every {{minutes}} min", "stats_other": "{{count}} files taken over, every {{minutes}} min",
+    "deleteName": "Delete {{name}}", "deleteTitle": "Delete mailbox", "deleteText": "Belegwerk stops fetching this mailbox. Invoices already received stay in the archive."
+  },
+  "dropzone": { "hint": "Drag files here or choose them", "choose": "Choose files", "formats": "XML, PDF or ZIP, up to 10 MB per file" },
+  "status": {
+    "valid": "Valid", "invalid": "Invalid", "not_einvoice": "Not an e-invoice", "unsupported": "Not supported", "received": "Received",
+    "in_review": "In review", "approved": "Approved", "rejected": "Rejected", "draft": "Draft", "finalised": "Finalised", "sent": "Sent",
+    "paid": "Paid", "cancelled": "Cancelled", "ok": "OK", "failed": "Error", "unknown": "Unknown"
+  },
+  "verdict": { "valid": "Valid", "invalid": "Invalid", "not_einvoice": "Not an e-invoice", "unsupported": "Not supported" },
+  "severity": { "error": "Error", "warning": "Warning", "info": "Note" },
+  "direction": { "incoming": "Incoming", "outgoing": "Outgoing", "other": "Other" },
+  "source": { "upload": "Upload", "mail": "Email", "api": "API" },
+  "roles": { "owner": "Owner", "admin": "Administrator", "member": "Member", "viewer": "Viewer", "auditor": "Auditor" },
+  "typeCode": { "380": "Invoice", "381": "Credit note", "384": "Corrected invoice" },
+  "units": { "C62": "Piece", "HUR": "Hour", "DAY": "Day", "MON": "Month", "KGM": "Kilogram", "MTR": "Metre", "LTR": "Litre", "LS": "Lump sum" },
+  "vat": {
+    "S": "Standard rate", "Z": "Zero rate", "E": "Exempt", "AE": "Reverse charge",
+    "K": "Intra-community supply", "G": "Export outside the EU", "O": "Not subject to VAT"
+  },
+  "fields": {
+    "number": "Invoice number", "issueDate": "Invoice date", "dueDate|paymentTerms": "Due date or payment terms",
+    "seller": { "name": "Seller company name" }, "buyer": { "name": "Customer name" }, "lines": "Line items",
+    "lines[]": { "name": "Description of a line", "quantity": "Quantity of a line", "unitPrice": "Price of a line", "vatRate": "VAT rate of a line" }
+  },
+  "errors": {
+    "network": "No connection to the server. Check your network connection and try again.",
+    "internal": "An unexpected error occurred. It has been logged; please try again later.",
+    "not_found": "Not found. The entry does not exist or you have no access.",
+    "forbidden": "Your role does not allow this action.", "unauthenticated": "Please sign in.",
+    "csrf": "The request was rejected for security reasons. Reload the page.",
+    "rate_limited": "Too many attempts. Please wait a few minutes.", "invalid_credentials": "Email address or password is wrong.",
+    "setup_done": "Setup has already been completed. Please sign in.",
+    "weak_password": "The password must have at least 12 characters.", "wrong_password": "The current password is wrong.",
+    "invalid_email": "The email address is not valid.", "required": "A required field is empty.", "too_long": "An entry is too long.",
+    "invalid_json": "The input could not be read. Check numbers and dates.",
+    "invalid_iban": "The IBAN check digits are wrong.", "invalid_pattern": "The number sequence needs a counter such as {NNNN}.",
+    "invalid_syntax": "Unknown XML syntax.", "invalid_country": "The country must be a two-letter ISO code, for example DE.",
+    "invalid_number": "Please enter a number.", "out_of_range": "A value is outside the allowed range.",
+    "nothing_to_update": "There is nothing to save.", "invalid_language": "Unknown language.",
+    "not_draft": "Only drafts can be changed.", "incomplete": "The invoice is incomplete.",
+    "validation_failed": "The invoice did not pass the official validation.",
+    "invalid_transition": "This status change is not possible.", "four_eyes": "A second, different person must approve.",
+    "invalid_invoice": "Invalid invoices cannot be approved. Reject them and request a corrected invoice.",
+    "reason_required": "Please give a reason.",
+    "zip_too_many_files": "The ZIP archive contains too many files (500 at most).", "zip_too_large": "The ZIP archive content is too large.",
+    "zip_entry_too_large": "A file in the ZIP archive is larger than allowed.", "zip_invalid": "The ZIP archive is damaged.",
+    "too_large": "The file is larger than allowed.", "no_file": "Please choose a file.", "one_file": "Please upload exactly one file.",
+    "upload_failed": "The upload failed.",
+    "master_key_missing": "The instance key BELEGWERK_MASTER_KEY is missing. Ask the operator to set it.",
+    "last_owner": "An organisation needs at least one owner.", "invalid_role": "Unknown role.",
+    "sign_in_first": "Sign in with the invited email address first.",
+    "archive_tampered": "An archived file no longer matches its checksum. Inform the administration immediately.",
+    "not_cii": "Only CII invoices can be converted to UBL.", "not_einvoice": "This PDF contains no invoice data."
+  }
+}

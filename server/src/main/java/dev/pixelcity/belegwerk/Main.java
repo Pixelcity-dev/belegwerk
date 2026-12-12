@@ -196,6 +196,7 @@ public final class Main {
       ok &= check("storage", false, cfg.dataDir() + " is not writable: " + e.getMessage());
     }
     ok &= check("web", Files.exists(cfg.webDir().resolve("index.html")), "dashboard files in " + cfg.webDir());
+    if (cfg.sourceUrl().isBlank()) System.out.println("note   BELEGWERK_SOURCE_URL is not set; AGPL-3.0 section 13 asks you to offer users the source of what you run");
     if (!cfg.secureCookies()) System.out.println("note   base url is not https; cookies are not marked Secure (fine for local use only)");
     return ok ? 0 : 1;
   }

@@ -89,7 +89,7 @@ class ApiTest {
     var db = TestDb.db();
     db.update("truncate users, organizations cascade"); // ApiTest owns the setup flow
     var cfg = new Config("", "", "", data, Path.of(System.getProperty("kosit.config.dir")), data.resolve("web"), 0,
-        "http://localhost", true, 10, false, Crypto.token().substring(0, 32).getBytes(StandardCharsets.US_ASCII));
+        "http://localhost", true, 10, false, "", Crypto.token().substring(0, 32).getBytes(StandardCharsets.US_ASCII));
     var validator = TestEnv.validator();
     var archive = new Archive(data.resolve("archive"));
     var inbox = new Inbox(db, archive, validator, cfg.maxUploadBytes());

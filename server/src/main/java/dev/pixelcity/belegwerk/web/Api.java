@@ -112,7 +112,8 @@ public final class Api {
     get("/api/health", ctx -> ctx.json(Map.of("status", "ok", "version", Main.VERSION, "validator", validator.engineName(),
         "database", db.one("select 1 as ok") != null)));
     path("/api/v1", () -> {
-      get("setup", ctx -> ctx.json(Map.of("needed", setupNeeded(), "publicValidator", cfg.publicValidator())));
+      get("setup", ctx -> ctx.json(Map.of("needed", setupNeeded(), "publicValidator", cfg.publicValidator(),
+          "sourceUrl", cfg.sourceUrl().isBlank() ? "" : cfg.sourceUrl())));
       post("setup", this::setup);
       post("auth/login", this::login);
       post("auth/logout", this::logout);
@@ -223,6 +224,14 @@ public final class Api {
         });
         get("archive/checks", ctx -> ctx.json(db.query("select * from integrity_checks where org_id = ? order by created_at desc limit 20", org(ctx, "read").org)));
         get("archive/export", this::auditExport);
+        get("archive/info", ctx -> {
+          var o = org(ctx, "read");
+          var m = new LinkedHashMap<String, Object>(db.one("select count(*) as files, coalesce(sum(size), 0) as bytes, min(created_at) as first, "
+              + "max(retain_until) as retain_until_max from documents where org_id = ?", o.org));
+          m.put("fingerprint", AuditExport.fingerprint(signing.getPublic().getEncoded()));
+          m.put("retentionYears", db.one("select retention_years from organizations where id = ?", o.org).get("retentionYears"));
+          ctx.json(m);
+        });
 
         get("members", ctx -> ctx.json(db.query("select u.id, u.name, u.email, m.role, m.created_at from memberships m join users u on u.id = m.user_id "
             + "where m.org_id = ? order by u.name", org(ctx, "read").org)));

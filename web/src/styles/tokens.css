@@ -1,0 +1,58 @@
+/* Belegwerk design tokens, "Classic White". Single source: scripts/check-contrast.mjs reads this file. */
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-input: #7F8EA3;
+  --text: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #64748B;
+  --accent: #2F5BEA;
+  --accent-hover: #2449C7;
+  --accent-subtle: #EEF2FF;
+  --success: #15803D;
+  --success-bg: #F0FDF4;
+  --success-border: #BBF7D0;
+  --warning: #B45309;
+  --warning-bg: #FFFBEB;
+  --warning-border: #FDE68A;
+  --danger: #B91C1C;
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+
+  --chart-1: #2F5BEA;
+  --chart-2: #0F766E;
+  --chart-3: #B45309;
+  --chart-4: #7C3AED;
+  --chart-5: #BE123C;
+  --chart-6: #475569;
+  --chart-grid: #E2E8F0;
+
+  --shadow-raised: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .08);
+  --motion: 150ms ease-out;
+}
+
+/* Dark tokens are prepared but not enabled (flag ui.dark_mode, deferred). */
+:root[data-theme="dark"] {
+  --bg-canvas: #0B1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1E293B;
+  --border: #1F2A3C;
+  --border-strong: #334155;
+  --border-input: #64748B;
+  --text: #E2E8F0;
+  --text-secondary: #A8B3C4;
+  --text-tertiary: #94A3B8;
+  --accent: #7C9BFF;
+  --accent-hover: #9DB4FF;
+  --accent-subtle: #1B2550;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --danger: #F87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms linear; }
+}

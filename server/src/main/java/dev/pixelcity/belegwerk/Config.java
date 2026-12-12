@@ -10,7 +10,7 @@ public record Config(
     String databaseUrl, String databaseUser, String databasePassword,
     Path dataDir, Path kositDir, Path webDir,
     int port, String baseUrl, boolean publicValidator, int maxUploadMb, boolean trustProxy,
-    byte[] masterKey) {
+    String sourceUrl, byte[] masterKey) {
 
   public static Config fromEnv() { return from(System.getenv()); }
 
@@ -33,6 +33,7 @@ public record Config(
         !"false".equalsIgnoreCase(env.getOrDefault("BELEGWERK_PUBLIC_VALIDATOR", "true")),
         Integer.parseInt(env.getOrDefault("BELEGWERK_MAX_UPLOAD_MB", "10")),
         "true".equalsIgnoreCase(env.getOrDefault("BELEGWERK_TRUST_PROXY", "false")),
+        env.getOrDefault("BELEGWERK_SOURCE_URL", ""),
         master);
   }
 
