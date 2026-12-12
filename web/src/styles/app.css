@@ -58,3 +58,17 @@ dialog::backdrop { background: rgba(15, 23, 42, .35); }
 
 .skeleton { background: var(--bg-subtle); border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
+
+/* onboarding motion: short, purposeful, off for reduced motion */
+.step-enter { animation: step-in 320ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes step-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.progress-fill { transition: width 400ms cubic-bezier(.2,.7,.2,1); }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 600ms ease-out 150ms forwards; }
+.draw-delay { animation-delay: 650ms; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .step-enter, .draw { animation: none; }
+  .draw { stroke-dashoffset: 0; }
+  .progress-fill { transition: none; }
+}
+html.reduce-motion .draw { stroke-dashoffset: 0; }

@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type InvoiceData, type Me, type Report, type Totals } from "../api";
 import { Wordmark } from "../components/Shell";
-import { Alert, Button, Card, ErrorState, Field, Input, Loading, Select, errorText } from "../components/ui";
+import { Alert, Button, Card, ErrorState, Field, Input, Loading, errorText } from "../components/ui";
 import { money } from "../format";
 import { CompanyFields, useCompanyForm } from "./Settings";
 import { ReportView } from "./Validate";
@@ -61,7 +61,7 @@ export function SetupPage() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const nav = useNavigate();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(1); // 1 language, 2 account, 3 company, 4 check
   const [org, setOrg] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", email: "", password: "", organisation: "" });
   const create = useMutation({
@@ -71,12 +71,12 @@ export function SetupPage() {
       localStorage.setItem("bw.org", r.org);
       qc.invalidateQueries({ queryKey: ["setup"] });
       qc.invalidateQueries({ queryKey: ["me"] });
-      setStep(2);
+      setStep(3);
     },
   });
-  const steps = [t("setup.step1"), t("setup.step2"), t("setup.step3")];
+  const steps = [t("setup.stepLanguage"), t("setup.step1"), t("setup.step2"), t("setup.step3")];
   return (
-    <PublicLayout wide={step > 1}>
+    <PublicLayout wide={step > 2}>
       <h1 className="text-lg font-semibold tracking-tight">{t("setup.title")}</h1>
       <ol className="my-6 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label={t("setup.progress")}>
         {steps.map((s, i) => (
@@ -85,7 +85,26 @@ export function SetupPage() {
           </li>
         ))}
       </ol>
+      <div role="progressbar" aria-label={t("setup.progress")} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step} className="-mt-3 mb-6 h-1 overflow-hidden rounded-full bg-subtle">
+        <div className="progress-fill h-full rounded-full bg-accent" style={{ width: `${(step / steps.length) * 100}%` }} />
+      </div>
+      <div key={step} className="step-enter">
       {step === 1 && (
+        <Card title={t("setup.languageTitle")}>
+          <p className="mb-4 text-base text-fg-2">{t("setup.languageText")}</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {(["de", "en"] as const).map((l) => (
+              <button key={l} type="button" lang={l} aria-pressed={i18n.language === l} onClick={() => i18n.changeLanguage(l)}
+                className={`rounded-card border px-4 py-4 text-left transition-colors ${i18n.language === l ? "border-accent bg-accent-subtle" : "border-line-strong bg-surface hover:bg-subtle"}`}>
+                <span className="block text-md font-semibold">{l === "de" ? "Deutsch" : "English"}</span>
+                <span className="block text-sm text-fg-2">{l === "de" ? "Oberfläche und Berichte auf Deutsch" : "Interface and reports in English"}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-5 flex justify-end"><Button variant="primary" onClick={() => setStep(2)}>{t("setup.continue")}</Button></div>
+        </Card>
+      )}
+      {step === 2 && (
         <Card>
           <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
             <p className="text-base text-fg-2">{t("setup.intro")}</p>
@@ -93,17 +112,17 @@ export function SetupPage() {
             <Field label={t("auth.name")}>{(p) => <Input {...p} required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
             <Field label={t("auth.email")}>{(p) => <Input {...p} type="email" required autoComplete="username" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Field>
             <Field label={t("auth.password")} hint={t("auth.passwordRule")}>{(p) => <Input {...p} type="password" required minLength={12} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />}</Field>
-            <Field label={t("settings.language")}>{(p) => (
-              <Select {...p} value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
-                <option value="de">Deutsch</option><option value="en">English</option>
-              </Select>)}</Field>
             {create.error && <Alert tone="bad">{errorText(t, create.error)}</Alert>}
-            <Button type="submit" variant="primary" disabled={create.isPending}>{t("setup.create")}</Button>
+            <div className="flex justify-between gap-2">
+              <Button onClick={() => setStep(1)}>{t("common.back")}</Button>
+              <Button type="submit" variant="primary" disabled={create.isPending}>{t("setup.create")}</Button>
+            </div>
           </form>
         </Card>
       )}
-      {step === 2 && org && <SetupCompany org={org} onDone={() => setStep(3)} />}
-      {step === 3 && org && <SetupCheck org={org} onDone={() => nav({ to: "/" })} onBack={() => setStep(2)} />}
+      {step === 3 && org && <SetupCompany org={org} onDone={() => setStep(4)} />}
+      {step === 4 && org && <SetupCheck org={org} onDone={() => nav({ to: "/" })} onBack={() => setStep(3)} />}
+      </div>
     </PublicLayout>
   );
 }
@@ -139,6 +158,12 @@ function SetupCheck({ org, onDone, onBack }: { org: string; onDone: () => void; 
   return (
     <Card title={t("setup.checkTitle")}>
       <p className="mb-4 text-base text-fg-2">{t("setup.checkText")}</p>
+      {r.report?.verdict === "valid" && (
+        <svg aria-hidden width="40" height="40" viewBox="0 0 40 40" fill="none" className="mb-3">
+          <circle cx="20" cy="20" r="18" stroke="var(--success)" strokeWidth="2.5" className="draw" pathLength="1" />
+          <path d="M12 21l6 6 11-12" stroke="var(--success)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="draw draw-delay" pathLength="1" />
+        </svg>
+      )}
       {r.report ? <ReportView report={r.report} /> : <Alert tone="warn" title={t("editor.incomplete")}>{r.missing.join(", ")}</Alert>}
       {r.totals && <p className="mt-3 text-base text-fg-2">{t("setup.sampleTotal", { amount: money(r.totals.gross) })}</p>}
       <div className="mt-5 flex justify-between gap-2">
