@@ -5,6 +5,7 @@ import dev.pixelcity.belegwerk.archive.Archive;
 import dev.pixelcity.belegwerk.archive.AuditExport;
 import dev.pixelcity.belegwerk.auth.Crypto;
 import dev.pixelcity.belegwerk.db.Db;
+import dev.pixelcity.belegwerk.edition.Edition;
 import dev.pixelcity.belegwerk.engine.Detect;
 import dev.pixelcity.belegwerk.engine.Generator;
 import dev.pixelcity.belegwerk.engine.InvoiceData;
@@ -76,7 +77,8 @@ public final class Main {
     var signing = Crypto.signingKey(cfg.dataDir().resolve("keys"));
     var inbox = new Inbox(db, archive, validator, cfg.maxUploadBytes());
     var mail = new MailPoller(db, inbox, cfg.masterKey(), cfg.maxUploadBytes());
-    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator), inbox, mail, signing);
+    var edition = Edition.load();
+    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator, edition), inbox, mail, signing, edition);
 
     var ses = Executors.newScheduledThreadPool(2);
     if (cfg.masterKey() != null) mail.start(ses);
@@ -90,7 +92,7 @@ public final class Main {
     }, 10, 24 * 60, TimeUnit.MINUTES);
 
     api.create().start(cfg.port());
-    System.out.println("Belegwerk " + VERSION + " listening on port " + cfg.port() + " (" + validator.engineName() + ")");
+    System.out.println("Belegwerk " + VERSION + " (" + edition.name() + " edition) listening on port " + cfg.port() + " (" + validator.engineName() + ")");
     if (cfg.masterKey() == null) System.out.println("warning: BELEGWERK_MASTER_KEY not set; mailboxes are disabled");
     return 0;
   }

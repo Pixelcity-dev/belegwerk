@@ -9,6 +9,7 @@ import dev.pixelcity.belegwerk.archive.Archive;
 import dev.pixelcity.belegwerk.archive.AuditExport;
 import dev.pixelcity.belegwerk.audit.Audit;
 import dev.pixelcity.belegwerk.auth.Crypto;
+import dev.pixelcity.belegwerk.edition.Edition;
 import dev.pixelcity.belegwerk.engine.Report;
 import dev.pixelcity.belegwerk.engine.TestEnv;
 import dev.pixelcity.belegwerk.inbox.Inbox;
@@ -49,6 +50,8 @@ class ApiTest {
   static Client owner, member;
   static String org;
   static String finalisedId;
+  // 9 invoices per month: the earlier tests finalise 8, so exactly one more fits. Members 4: owner, Max, 2 invitations.
+  static final Edition EDITION = new Edition("test", 4, 9, 1, 1);
 
   record Res(int status, JsonNode json, byte[] bytes) {}
 
@@ -93,8 +96,8 @@ class ApiTest {
     var validator = TestEnv.validator();
     var archive = new Archive(data.resolve("archive"));
     var inbox = new Inbox(db, archive, validator, cfg.maxUploadBytes());
-    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator), inbox,
-        new MailPoller(db, inbox, cfg.masterKey(), cfg.maxUploadBytes()), Crypto.signingKey(data.resolve("keys")));
+    var api = new Api(cfg, db, archive, validator, new Outgoing(db, archive, validator, EDITION), inbox,
+        new MailPoller(db, inbox, cfg.masterKey(), cfg.maxUploadBytes()), Crypto.signingKey(data.resolve("keys")), EDITION);
     app = api.create().start(0);
     base = "http://localhost:" + app.port();
     owner = new Client();
@@ -302,6 +305,37 @@ class ApiTest {
     off.put("code", enabled.json().get("recoveryCodes").get(1).asText()); // a recovery code also authorises turning 2FA off
     assertEquals(204, u.send("POST", "/api/v1/me/2fa/disable", off).status());
     assertEquals(200, new Client().send("POST", "/api/v1/auth/login", login).status());
+  }
+
+  @Test @Order(14)
+  void editionLimitsStopCreatingButNeverReading() throws Exception {
+    // invoices per month: the 9th passes, the 10th is refused with 402, nothing is numbered
+    String path = "/api/v1/orgs/" + org + "/invoices";
+    String a = owner.send("POST", path, sampleDraft()).json().get("id").asText();
+    assertEquals(200, owner.send("POST", path + "/" + a + "/finalise", null).status());
+    String b = owner.send("POST", path, sampleDraft()).json().get("id").asText();
+    var refused = owner.send("POST", path + "/" + b + "/finalise", null);
+    assertEquals(402, refused.status());
+    assertEquals("limit_reached", refused.json().get("code").asText());
+    assertEquals("draft", owner.get(path + "/" + b).json().get("status").asText());
+
+    // members: owner + Max + 2 pending invitations = 4; the 3rd invitation is refused
+    var inv = "/api/v1/orgs/" + org + "/invitations";
+    assertEquals(201, owner.send("POST", inv, Map.of("email", "p1@beispiel.invalid", "role", "viewer")).status());
+    assertEquals(201, owner.send("POST", inv, Map.of("email", "p2@beispiel.invalid", "role", "viewer")).status());
+    assertEquals(402, owner.send("POST", inv, Map.of("email", "p3@beispiel.invalid", "role", "viewer")).status());
+
+    // mailboxes: one allowed
+    var mb = Map.of("name", "A", "host", "imap.beispiel.invalid", "port", 993, "username", "u", "password", "p");
+    assertEquals(201, owner.send("POST", "/api/v1/orgs/" + org + "/mailboxes", mb).status());
+    assertEquals(402, owner.send("POST", "/api/v1/orgs/" + org + "/mailboxes", mb).status());
+
+    // usage is visible, and reading still works at the limit
+    var info = owner.get("/api/v1/orgs/" + org + "/edition").json();
+    assertEquals("test", info.get("name").asText());
+    assertEquals(9, info.get("limits").get("invoicesPerMonth").get("used").asInt());
+    assertEquals(200, owner.get(path).status());
+    assertEquals(200, owner.get("/api/v1/orgs/" + org + "/archive/export").status());
   }
 
 }

@@ -12,6 +12,7 @@ import dev.pixelcity.belegwerk.auth.Auth;
 import dev.pixelcity.belegwerk.auth.Crypto;
 import dev.pixelcity.belegwerk.auth.Totp;
 import dev.pixelcity.belegwerk.db.Db;
+import dev.pixelcity.belegwerk.edition.Edition;
 import dev.pixelcity.belegwerk.engine.Detect;
 import dev.pixelcity.belegwerk.engine.Generator;
 import dev.pixelcity.belegwerk.engine.Hashes;
@@ -66,10 +67,11 @@ public final class Api {
   private final Inbox inbox;
   private final MailPoller mail;
   private final KeyPair signing;
+  private final Edition edition;
   private final RateLimit loginLimit = new RateLimit(20, 10 * 60_000);
   private final RateLimit publicLimit = new RateLimit(30, 60 * 60_000);
 
-  public Api(Config cfg, Db db, Archive archive, Validator validator, Outgoing outgoing, Inbox inbox, MailPoller mail, KeyPair signing) {
+  public Api(Config cfg, Db db, Archive archive, Validator validator, Outgoing outgoing, Inbox inbox, MailPoller mail, KeyPair signing, Edition edition) {
     this.cfg = cfg;
     this.db = db;
     this.archive = archive;
@@ -78,6 +80,7 @@ public final class Api {
     this.inbox = inbox;
     this.mail = mail;
     this.signing = signing;
+    this.edition = edition;
   }
 
   record OrgCtx(UUID org, String role, Auth.User user) {}
@@ -228,6 +231,7 @@ public final class Api {
         });
         get("archive/checks", ctx -> ctx.json(db.query("select * from integrity_checks where org_id = ? order by created_at desc limit 20", org(ctx, "read").org)));
         get("archive/export", this::auditExport);
+        get("edition", this::editionInfo);
         get("archive/info", ctx -> {
           var o = org(ctx, "read");
           var m = new LinkedHashMap<String, Object>(db.one("select count(*) as files, coalesce(sum(size), 0) as bytes, min(created_at) as first, "
@@ -498,6 +502,7 @@ public final class Api {
     String newToken = db.tx(c -> {
       var inv = Db.one(c, "select * from invitations where id = ? and accepted_at is null and expires_at > now() for update", tokenHash);
       if (inv == null) throw Problem.notFound();
+      Edition.require("members", edition.maxMembers(), (long) Db.one(c, "select count(*) as n from memberships where org_id = ?", inv.get("orgId")).get("n"));
       String email = (String) inv.get("email");
       var existing = Db.one(c, "select id from users where email = ?", email);
       UUID uid;
@@ -639,6 +644,7 @@ public final class Api {
     if (!Set.of("admin", "member", "viewer", "auditor").contains(role)) throw Problem.bad("invalid_role", "Unknown role");
     String token = Crypto.token();
     db.tx(c -> {
+      Edition.require("members", edition.maxMembers(), membersAndInvites(c, o.org));
       Db.update(c, "insert into invitations (id, org_id, email, role, invited_by, expires_at) values (?,?,?,?,?, now() + interval '7 days')",
           Hashes.sha256(token), o.org, email, role, o.user.id());
       Audit.log(c, o.org, o.user.id(), o.user.label(), "member.invited", email, Map.of("role", role), ip(ctx));
@@ -655,6 +661,7 @@ public final class Api {
     JsonNode b = json(ctx);
     UUID id = Db.uuid7();
     db.tx(c -> {
+      Edition.require("mailboxes", edition.maxMailboxes(), (long) Db.one(c, "select count(*) as n from mailboxes where org_id = ?", o.org).get("n"));
       Db.update(c, "insert into mailboxes (id, org_id, name, host, port, tls, username, password_enc, folder, processed_folder, poll_minutes) values (?,?,?,?,?,?,?,?,?,?,?)",
           id, o.org, text(b, "name"), text(b, "host"), b.path("port").asInt(993), b.path("tls").asBoolean(true), text(b, "username"),
           Crypto.encrypt(cfg.masterKey(), text(b, "password")), b.path("folder").asText("INBOX"), blankToNull(b.path("processedFolder").asText(null)),
@@ -689,6 +696,23 @@ public final class Api {
       return null;
     });
     ctx.status(204);
+  }
+
+  private static long membersAndInvites(Connection c, UUID org) throws java.sql.SQLException {
+    return (long) Db.one(c, "select (select count(*) from memberships where org_id = ?) + (select count(*) from invitations where org_id = ? "
+        + "and accepted_at is null and expires_at > now()) as n", org, org).get("n");
+  }
+
+  private void editionInfo(Context ctx) {
+    var o = org(ctx, "read");
+    var u = db.one("select (select count(*) from memberships where org_id = ?) as members, "
+        + "(select count(*) from invoices_outgoing where org_id = ? and finalised_at >= date_trunc('month', now())) as invoices, "
+        + "(select count(*) from mailboxes where org_id = ?) as mailboxes", o.org, o.org, o.org);
+    var limits = new LinkedHashMap<String, Object>();
+    limits.put("members", Map.of("used", u.get("members"), "max", edition.maxMembers() == null ? "" : edition.maxMembers()));
+    limits.put("invoicesPerMonth", Map.of("used", u.get("invoices"), "max", edition.maxInvoicesPerMonth() == null ? "" : edition.maxInvoicesPerMonth()));
+    limits.put("mailboxes", Map.of("used", u.get("mailboxes"), "max", edition.maxMailboxes() == null ? "" : edition.maxMailboxes()));
+    ctx.json(Map.of("name", edition.name(), "limits", limits));
   }
 
   private void requireMasterKey() {

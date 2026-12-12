@@ -33,12 +33,13 @@ ENV BELEGWERK_DATA_DIR=/data \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Djava.io.tmpdir=/tmp"
 # Mustang's FOP config enables font auto-detection, which also walks the working directory;
 # from "/" it recurses into /proc and never returns. An empty working directory keeps rendering fast.
-RUN mkdir -p /opt/belegwerk/work
+# jars in /opt/belegwerk/ext are on the classpath: this is where the proprietary cloud module plugs in
+RUN mkdir -p /opt/belegwerk/work /opt/belegwerk/ext
 WORKDIR /opt/belegwerk/work
 USER belegwerk
 VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
   CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /api/health HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q " 200 "'
-ENTRYPOINT ["java", "-jar", "/opt/belegwerk/belegwerk.jar"]
+ENTRYPOINT ["java", "-cp", "/opt/belegwerk/belegwerk.jar:/opt/belegwerk/ext/*", "dev.pixelcity.belegwerk.Main"]
 CMD ["serve"]

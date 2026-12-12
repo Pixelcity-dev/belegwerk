@@ -15,10 +15,11 @@ Last update: 2026-12-12
 | UI: dashboard, invoices, editor, inbox, validator (public too), archive, audit log, settings | done | Playwright + axe at 1440, 1024 and 390 px: no violations |
 | Design tokens, contrast, i18n de/en, Geist fonts | done | `pnpm lint` (contrast and catalogue check) |
 | Two-factor login (TOTP, recovery codes) | done | `TotpTest`, `ApiTest`, browser test |
+| Editions: community limits, cloud plug-in point, Plan page | done | `EditionTest`, `ApiTest` (402 at the limit, reading still works), plug-in jar verified in the image; see `docs/EDITIONS.md` |
 | Packaging | done | `docker compose up` from scratch, doctor ok, finalise and export inside the container |
 | Backup and restore | drill executed 2026-12-12 | `docs/OPERATIONS.md` commands run on the compose stack; integrity check ok after restore |
 
-Test count: 128 backend tests; 6 browser tests (axe on 12 pages × 3 widths, create/finalise/credit note, inbox upload/approve/reject, validator, settings, two-factor login). Run them against a running instance: `just e2e`.
+Test count: 131 backend tests; 6 browser tests (axe on 12 pages × 3 widths, create/finalise/credit note, inbox upload/approve/reject, validator, settings, two-factor login). Run them against a running instance: `just e2e`.
 
 ## Known gaps
 
@@ -33,6 +34,8 @@ Test count: 128 backend tests; 6 browser tests (axe on 12 pages × 3 widths, cre
 - Everything listed under "Deferred" in `docs/ROADMAP.md`.
 
 ## Decisions needing the user
+
+0. **Community limits.** I proposed 3 members, 50 invoices per month, 1 mailbox, 1 organisation (`Edition.COMMUNITY`). Confirm or change the numbers before the first public release. Also have a lawyer review `docs/EDITIONS.md` and the CLA.
 
 1. **Security contact.** `SECURITY.md` needs a reporting address. I did not put your personal
    address into a public file.

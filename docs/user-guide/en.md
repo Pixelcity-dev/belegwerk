@@ -66,6 +66,7 @@ entry contains the hash of the previous one, so any change would break the chain
 | Invoices and validation | Payment terms, number sequence (`{YYYY}`, `{YY}`, `{NNNN}`), XML syntax (CII or UBL), warnings as errors, four-eyes principle |
 | Members | Change roles, remove, invite by link (valid for 7 days) |
 | Mailboxes | Create, test, fetch, pause and delete IMAP mailboxes |
+| Plan | Edition (community or cloud) and usage against the limits: members, invoices per month, mailboxes. Limits only stop new items, never access to your data. |
 | Archive | Retention period (default 8 years; please confirm with your tax adviser) |
 
 Roles: owners and administrators manage everything; members create, validate and approve; viewers

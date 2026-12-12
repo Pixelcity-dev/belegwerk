@@ -10,7 +10,7 @@ import {
 import { dateTime } from "../format";
 import { useSession } from "../session";
 
-const tabs = ["profil", "unternehmen", "rechnungen", "mitglieder", "postfaecher", "archiv"] as const;
+const tabs = ["profil", "unternehmen", "rechnungen", "mitglieder", "postfaecher", "archiv", "plan"] as const;
 type Tab = (typeof tabs)[number];
 
 export function SettingsPage() {
@@ -37,6 +37,7 @@ export function SettingsPage() {
           {current === "mitglieder" && <MemberSettings />}
           {current === "postfaecher" && <MailboxSettings />}
           {current === "archiv" && <ArchiveSettings />}
+          {current === "plan" && <PlanSettings />}
         </div>
       </div>
     </>
@@ -457,6 +458,44 @@ function TwoFactor() {
           {disable.error && <Alert tone="bad">{errorText(t, disable.error)}</Alert>}
         </div>
       </Dialog>
+    </Card>
+  );
+}
+
+interface Limit { used: number; max: number | "" }
+
+/** Edition and usage against its limits. Limits only stop creating new items; existing data stays readable and exportable. */
+function PlanSettings() {
+  const { t } = useTranslation();
+  const { base } = useSession();
+  const q = useQuery({ queryKey: ["edition", base], queryFn: () => api.get<{ name: string; limits: Record<string, Limit> }>(`${base}/edition`) });
+  if (q.isPending) return <Loading rows={4} />;
+  if (q.error) return <ErrorState error={q.error} retry={q.refetch} />;
+  const rows = Object.entries(q.data.limits);
+  return (
+    <Card title={t("plan.title")} actions={<StatusChip status="ok" label={t(`plan.names.${q.data.name}`, { defaultValue: q.data.name })} />}>
+      <p className="mb-4 text-base text-fg-2">{t("plan.description")}</p>
+      <ul className="flex flex-col gap-4">
+        {rows.map(([key, l]) => {
+          const unlimited = l.max === "";
+          const full = !unlimited && l.used >= (l.max as number);
+          return (
+            <li key={key}>
+              <div className="mb-1 flex items-baseline justify-between text-base">
+                <span>{t(`plan.limits.${key}`)}</span>
+                <span className="tabular text-fg-2">{unlimited ? t("plan.unlimited", { used: l.used }) : `${l.used} / ${l.max}`}</span>
+              </div>
+              {!unlimited && (
+                <div role="progressbar" aria-label={t(`plan.limits.${key}`)} aria-valuemin={0} aria-valuemax={l.max as number} aria-valuenow={Math.min(l.used, l.max as number)} className="h-1.5 overflow-hidden rounded-full bg-subtle">
+                  <div className={cx("h-full rounded-full", full ? "bg-warn" : "bg-accent")} style={{ width: `${Math.min(100, (l.used / (l.max as number)) * 100)}%` }} />
+                </div>
+              )}
+              {full && <p className="mt-1 text-xs text-warn">{t("plan.reached")}</p>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-5 text-sm text-fg-2">{t("plan.never")}</p>
     </Card>
   );
 }

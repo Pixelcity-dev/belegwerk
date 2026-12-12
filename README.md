@@ -91,6 +91,12 @@ the scope is in [SPEC.md](SPEC.md), and the state of the project is in
 | [docs/DESIGN.md](docs/DESIGN.md), [docs/A11Y.md](docs/A11Y.md) | Design system and accessibility |
 | [docs/adr/](docs/adr/) | Architecture decisions |
 
+## Editions
+
+This repository is the complete open-source core with community limits (3 members, 50 invoices per
+month, 1 mailbox). The hosted cloud by Pixelcity has no limits and adds paid features. See
+[docs/EDITIONS.md](docs/EDITIONS.md).
+
 ## Licence
 
 Belegwerk is licensed under AGPL-3.0-only ([LICENSE](LICENSE)). Third-party components are listed

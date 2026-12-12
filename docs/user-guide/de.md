@@ -70,6 +70,7 @@ festgehalten. Jeder Eintrag enthält den Hash des vorherigen; Änderungen würde
 | Rechnungen und Prüfung | Zahlungsziel und -bedingungen, Nummernkreis (`{YYYY}`, `{YY}`, `{NNNN}`), XML-Syntax (CII oder UBL), Warnungen als Fehler, Vier-Augen-Prinzip |
 | Mitglieder | Rollen ändern, entfernen, per Link einladen (7 Tage gültig) |
 | Postfächer | IMAP-Postfächer anlegen, testen, abrufen, pausieren, löschen |
+| Plan | Ausgabe (Community oder Cloud) und Nutzung gegenüber den Limits: Mitglieder, Rechnungen pro Monat, Postfächer. Limits verhindern nur das Anlegen neuer Einträge, nie den Zugriff auf Ihre Daten. |
 | Archiv | Aufbewahrungsfrist (Standard 8 Jahre; bitte mit Ihrer Steuerberatung abstimmen) |
 
 Rollen: Inhaber und Administratoren verwalten alles; Mitglieder erstellen, prüfen und geben frei;

@@ -7,6 +7,7 @@ import dev.pixelcity.belegwerk.archive.Archive;
 import dev.pixelcity.belegwerk.audit.Audit;
 import dev.pixelcity.belegwerk.auth.Auth;
 import dev.pixelcity.belegwerk.db.Db;
+import dev.pixelcity.belegwerk.edition.Edition;
 import dev.pixelcity.belegwerk.engine.Generator;
 import dev.pixelcity.belegwerk.engine.InvoiceData;
 import dev.pixelcity.belegwerk.engine.Report;
@@ -27,11 +28,13 @@ public final class Outgoing {
   private final Db db;
   private final Archive archive;
   private final Validator validator;
+  private final Edition edition;
 
-  public Outgoing(Db db, Archive archive, Validator validator) {
+  public Outgoing(Db db, Archive archive, Validator validator, Edition edition) {
     this.db = db;
     this.archive = archive;
     this.validator = validator;
+    this.edition = edition;
   }
 
   public record Preview(Generator.Totals totals, Report report, java.util.List<String> missing) {}
@@ -105,6 +108,8 @@ public final class Outgoing {
     return db.tx(c -> {
       var inv = lock(c, orgId, id);
       if (!"draft".equals(inv.get("status"))) throw new Problem(409, "not_draft", "Invoice is already finalised");
+      Edition.require("invoices per month", edition.maxInvoicesPerMonth(), (long) Db.one(c, "select count(*) as n from invoices_outgoing "
+          + "where org_id = ? and finalised_at >= date_trunc('month', now())", orgId).get("n"));
       var org = Db.one(c, "select * from organizations where id = ?", orgId);
       InvoiceData d = complete(org, Json.MAPPER.treeToValue((JsonNode) inv.get("data"), InvoiceData.class));
       int year = d.issueDate().getYear();

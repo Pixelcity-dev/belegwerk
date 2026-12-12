@@ -397,7 +397,8 @@
       "rechnungen": "Invoices and validation",
       "mitglieder": "Members",
       "postfaecher": "Mailboxes",
-      "archiv": "Archive"
+      "archiv": "Archive",
+      "plan": "Plan"
     }
   },
   "profile": {
@@ -655,7 +656,8 @@
     "invalid_code": "The code is wrong or was already used.",
     "two_factor_active": "Two-factor authentication is already on.",
     "two_factor_inactive": "Two-factor authentication is off.",
-    "two_factor_not_started": "Start the setup first."
+    "two_factor_not_started": "Start the setup first.",
+    "limit_reached": "This edition's limit is reached. The cloud edition has no limits."
   },
   "twoFactor": {
     "title": "Two-factor authentication",
@@ -675,5 +677,21 @@
     "disableTitle": "Turn off two-factor authentication",
     "disableText": "Confirm with your password and a code or recovery code.",
     "disabled": "Two-factor authentication turned off"
+  },
+  "plan": {
+    "title": "Plan and usage",
+    "description": "This edition of Belegwerk limits how many new items you can create. The cloud edition has no limits.",
+    "unlimited": "{{used}} (unlimited)",
+    "reached": "Limit reached. New items of this kind need an upgrade or removing existing ones.",
+    "never": "Limits never stop you from reading, validating, downloading or exporting your data, or from running the archive integrity check.",
+    "names": {
+      "community": "Community",
+      "cloud": "Cloud"
+    },
+    "limits": {
+      "members": "Members (including pending invitations)",
+      "invoicesPerMonth": "Invoices finalised this month",
+      "mailboxes": "Mailboxes"
+    }
   }
 }

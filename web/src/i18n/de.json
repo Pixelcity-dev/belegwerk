@@ -397,7 +397,8 @@
       "rechnungen": "Rechnungen und Prüfung",
       "mitglieder": "Mitglieder",
       "postfaecher": "Postfächer",
-      "archiv": "Archiv"
+      "archiv": "Archiv",
+      "plan": "Plan"
     }
   },
   "profile": {
@@ -655,7 +656,8 @@
     "invalid_code": "Der Code ist falsch oder wurde bereits verwendet.",
     "two_factor_active": "Zwei-Faktor-Authentifizierung ist bereits aktiv.",
     "two_factor_inactive": "Zwei-Faktor-Authentifizierung ist nicht aktiv.",
-    "two_factor_not_started": "Starten Sie zuerst die Einrichtung."
+    "two_factor_not_started": "Starten Sie zuerst die Einrichtung.",
+    "limit_reached": "Das Limit dieser Ausgabe ist erreicht. Die Cloud-Ausgabe hat keine Limits."
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -675,5 +677,21 @@
     "disableTitle": "Zwei-Faktor-Authentifizierung deaktivieren",
     "disableText": "Bestätigen Sie mit Ihrem Passwort und einem Code oder Wiederherstellungscode.",
     "disabled": "Zwei-Faktor-Authentifizierung deaktiviert"
+  },
+  "plan": {
+    "title": "Plan und Nutzung",
+    "description": "Diese Ausgabe von Belegwerk hat Grenzen für das Anlegen neuer Einträge. Die Cloud-Ausgabe hat keine.",
+    "unlimited": "{{used}} (unbegrenzt)",
+    "reached": "Limit erreicht. Neue Einträge dieser Art sind erst nach einem Upgrade oder dem Entfernen vorhandener möglich.",
+    "never": "Grenzen verhindern nie das Lesen, Prüfen, Herunterladen oder Exportieren Ihrer Daten und nie die Integritätsprüfung des Archivs.",
+    "names": {
+      "community": "Community",
+      "cloud": "Cloud"
+    },
+    "limits": {
+      "members": "Mitglieder (inkl. offener Einladungen)",
+      "invoicesPerMonth": "Abgeschlossene Rechnungen in diesem Monat",
+      "mailboxes": "Postfächer"
+    }
   }
 }

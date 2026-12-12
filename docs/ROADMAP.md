@@ -23,7 +23,7 @@ Built when a user needs it. Brief IDs in brackets.
 | --- | --- |
 | Rust services, crates layout (2.1) | ADR 0001 |
 | Passkeys | TOTP two-factor with recovery codes shipped; passkeys after real demand |
-| API keys with scopes (P2), webhooks (P3) | No integrator yet; session API works for the UI |
+| API keys with scopes (P2), webhooks (P3) | Paid cloud feature (docs/EDITIONS.md), private module, not built |
 | TypeScript and Python SDKs (P5), MCP server (P6) | Generate from `openapi.yaml` when needed |
 | Plain-language explanations per rule (V2) | Needs reviewed texts for 200+ rules; official rule text is shown |
 | Signed share links (V5), report PDF/CSV export (V4) | Report HTML view and JSON are available |
@@ -33,12 +33,12 @@ Built when a user needs it. Brief IDs in brackets.
 | PDF template editor (C6), email sending (C8), CSV bulk import (C9) | Mustang's official visualisation is used for PDFs |
 | Saved parties and CSV import (C7), supplier master data (I7) | Buyer is entered per invoice |
 | UBL→CII conversion with loss list (R2), embed XML into an existing PDF (R3) | CII→UBL ships |
-| DATEV export (I9) | Needs confirmed format details from the user; the brief says ask, not guess |
+| DATEV export (I9) | Paid cloud feature, private module. Needs confirmed format details from the user first |
 | Peppol transport stub (I10), built-in SMTP receiver (I11) | Interface without an implementation adds no value |
 | S3 backend, Object Lock (A1) | Filesystem backend ships; S3 after the first operator asks |
 | Deletion after retention, legal holds (A3) | Nothing is deletable in 0.1, which is the safe default |
 | Verfahrensdokumentation generator (A6), backup/restore commands (A8) | `docs/OPERATIONS.md` documents pg_dump plus archive rsync |
-| Analytics page, readiness view, instance analytics (5) | Dashboard KPIs ship; the rest after real usage data exists |
+| Analytics page, readiness view, instance analytics (5) | Paid cloud feature, private module; dashboard KPIs ship in the core |
 | Notifications (P8), command palette (P7), help drawer (P11), feature flags (P12) | Not needed for the core job |
 | Most settings in section 6 (templates, approval thresholds, OEM branding, license keys, telemetry) | Settings ship only for features that exist |
 | Dark mode | Tokens are prepared; off |
