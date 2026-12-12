@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import { Copy, Download, FileMinus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,9 +10,23 @@ import {
 } from "../components/ui";
 import { date, dateTime, money } from "../format";
 import { useSession } from "../session";
+import { missingFieldsLabel, type Preview } from "./Editor";
 import { ReportView } from "./Validate";
 
 const filters = ["", "draft", "finalised", "sent", "paid", "cancelled"] as const;
+
+/** Verdict chip plus the error/warning count, as used wherever a Report shows up in brief. */
+function VerdictBadge({ report, t }: { report: NonNullable<Preview["report"]>; t: TFunction }) {
+  return (
+    <div className="flex items-center gap-2">
+      <StatusChip status={report.verdict} label={t(`verdict.${report.verdict}`)} />
+      <span className="text-sm text-fg-2 tabular">{t("report.counts", {
+        errors: report.issues.filter((x) => x.severity === "error").length,
+        warnings: report.issues.filter((x) => x.severity === "warning").length,
+      })}</span>
+    </div>
+  );
+}
 
 export function OutgoingList() {
   const { t } = useTranslation();
@@ -75,6 +90,14 @@ export function OutgoingDetail() {
   const [confirm, setConfirm] = useState<"finalise" | "delete" | null>(null);
   const [failed, setFailed] = useState<StoredReport | null>(null);
   const inv = useQuery({ queryKey: ["invoice", base, id], queryFn: () => api.get<Outgoing>(`${base}/invoices/${id}`) });
+  const isDraft = inv.data?.status === "draft";
+  // Same official pre-check the editor shows, so a draft reviewed here gets the same up-to-date verdict
+  // before you lock it in. It re-runs whenever the draft itself changes (updatedAt).
+  const preview = useQuery({
+    queryKey: ["invoice-preview", base, id, inv.data?.updatedAt],
+    enabled: isDraft,
+    queryFn: () => api.post<Preview>(`${base}/invoices/preview`, { ...inv.data!.data, seller: null, payment: null }),
+  });
   const refresh = () => { qc.invalidateQueries({ queryKey: ["invoice", base, id] }); qc.invalidateQueries({ queryKey: ["invoices"] }); qc.invalidateQueries({ queryKey: ["dashboard"] }); };
   const act = useMutation({
     mutationFn: (a: { path: string; body?: unknown; method?: "post" | "del" }) => a.method === "del" ? api.del(`${base}/invoices/${id}`) : api.post<Outgoing>(`${base}/invoices/${id}/${a.path}`, a.body),
@@ -108,7 +131,7 @@ export function OutgoingDetail() {
           {r.status === "draft" && <>
             <Button variant="danger" onClick={() => setConfirm("delete")}><Trash2 aria-hidden size={15} />{t("common.delete")}</Button>
             <Link to="/ausgang/$id/bearbeiten" params={{ id }}><Button><Pencil aria-hidden size={15} />{t("common.edit")}</Button></Link>
-            <Button variant="primary" onClick={() => setConfirm("finalise")}>{t("outgoing.finalise")}</Button>
+            <Button variant="primary" disabled={!!preview.data && preview.data.missing.length > 0} onClick={() => setConfirm("finalise")}>{t("outgoing.finalise")}</Button>
           </>}
           {r.status === "finalised" && <Button onClick={() => act.mutate({ path: "status", body: { status: "sent" } })}>{t("outgoing.markSent")}</Button>}
           {(r.status === "finalised" || r.status === "sent") && <Button onClick={() => act.mutate({ path: "status", body: { status: "paid" } })}>{t("outgoing.markPaid")}</Button>}
@@ -119,6 +142,9 @@ export function OutgoingDetail() {
       <div className="flex flex-col gap-4">
         {act.error && !failed && <Alert tone="bad">{errorText(t, act.error)}</Alert>}
         {failed && <Card title={t("outgoing.blockedTitle")}><Alert tone="bad">{t("outgoing.blockedText")}</Alert><div className="mt-4"><ReportView report={failed} /></div></Card>}
+        {isDraft && preview.data && preview.data.missing.length > 0 && (
+          <Alert tone="warn" title={t("editor.incomplete")}>{missingFieldsLabel(t, preview.data.missing)}</Alert>
+        )}
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card title={t("outgoing.details")} className="lg:col-span-2">
@@ -139,9 +165,28 @@ export function OutgoingDetail() {
           <Card title={t("editor.totals")}>
             {r.gross ? (
               <KeyValue items={[[t("editor.net"), money(r.net, r.currency)], [t("editor.vat"), money(r.vat, r.currency)], [t("editor.gross"), <strong key="g" className="tabular">{money(r.gross, r.currency)}</strong>]]} />
+            ) : isDraft ? (
+              preview.isPending ? <Loading rows={2} /> : preview.data?.totals ? (
+                <>
+                  <KeyValue items={[
+                    [t("editor.net"), money(preview.data.totals.net, r.currency)],
+                    [t("editor.vat"), money(preview.data.totals.vat, r.currency)],
+                    [t("editor.gross"), <strong key="g" className="tabular">{money(preview.data.totals.gross, r.currency)}</strong>],
+                  ]} />
+                  <p className="mt-3 text-xs text-fg-3">{t("editor.roundingNote")}</p>
+                </>
+              ) : <p className="text-base text-fg-2">{t("editor.totalsPending")}</p>
             ) : <p className="text-base text-fg-2">{t("outgoing.totalsAfterFinalise")}</p>}
           </Card>
         </div>
+
+        {isDraft && preview.data?.missing.length === 0 && preview.data.report && (
+          <Card title={t("editor.check")}>
+            <VerdictBadge report={preview.data.report} t={t} />
+            <p className="mt-2 text-xs text-fg-3">{t("editor.checkNote")}</p>
+            {preview.data.report.issues.length > 0 && <div className="mt-4"><ReportView report={preview.data.report} /></div>}
+          </Card>
+        )}
 
         {r.xmlDocumentId && r.pdfDocumentId && (
           <Card title={t("outgoing.files")}>
@@ -159,8 +204,22 @@ export function OutgoingDetail() {
       </div>
 
       <Dialog open={confirm === "finalise"} onClose={() => setConfirm(null)} title={t("outgoing.finaliseTitle")}
-        footer={<><Button onClick={() => setConfirm(null)}>{t("common.cancel")}</Button><Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ path: "finalise" })}>{act.isPending ? t("outgoing.finalising") : t("outgoing.finalise")}</Button></>}>
-        <p className="text-base text-fg-2">{t("outgoing.finaliseText")}</p>
+        footer={<>
+          <Link to="/ausgang/$id/bearbeiten" params={{ id }}><Button onClick={() => setConfirm(null)}><Pencil aria-hidden size={14} />{t("common.edit")}</Button></Link>
+          <Button onClick={() => setConfirm(null)}>{t("common.cancel")}</Button>
+          <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ path: "finalise" })}>{act.isPending ? t("outgoing.finalising") : t("outgoing.finalise")}</Button>
+        </>}>
+        <div className="flex flex-col gap-3">
+          {preview.data?.totals && (
+            <KeyValue items={[
+              [t("outgoing.buyer"), d.buyer?.name ?? "–"],
+              [t("outgoing.lines"), String(d.lines?.length ?? 0)],
+              [t("editor.gross"), <strong key="g" className="tabular">{money(preview.data.totals.gross, r.currency)}</strong>],
+            ]} />
+          )}
+          {preview.data?.report && <VerdictBadge report={preview.data.report} t={t} />}
+          <p className="text-base text-fg-2">{t("outgoing.finaliseText")}</p>
+        </div>
       </Dialog>
       <Dialog open={confirm === "delete"} onClose={() => setConfirm(null)} title={t("outgoing.deleteTitle")}
         footer={<><Button onClick={() => setConfirm(null)}>{t("common.cancel")}</Button><Button variant="danger" onClick={() => act.mutate({ path: "", method: "del" })}>{t("common.delete")}</Button></>}>

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate, useParams } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,11 @@ function clean<T>(v: T): T {
   return v;
 }
 
-type Preview = { totals: Totals | null; report: Report | null; missing: string[] };
+export type Preview = { totals: Totals | null; report: Report | null; missing: string[] };
+
+/** "lines[2].name" -> looks up "fields.lines[].name" so one key covers every line index. */
+export const missingFieldsLabel = (t: TFunction, missing: string[]) =>
+  missing.map((m) => t(`fields.${m.replace(/\[\d+\]/, "[]")}`, { defaultValue: m })).join(", ");
 
 export function InvoiceEditor() {
   const { t } = useTranslation();
@@ -165,7 +170,7 @@ function EditorForm({ id, initial, org }: { id?: string; initial: InvoiceData; o
           <Card title={t("editor.check")}>
             <div aria-live="polite">
               {!preview ? <Loading rows={2} /> : preview.missing.length > 0 ? (
-                <Alert tone="warn" title={t("editor.incomplete")}>{preview.missing.map((m) => t(`fields.${m.replace(/\[\d+\]/, "[]")}`, { defaultValue: m })).join(", ")}</Alert>
+                <Alert tone="warn" title={t("editor.incomplete")}>{missingFieldsLabel(t, preview.missing)}</Alert>
               ) : preview.report && (
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2"><StatusChip status={preview.report.verdict} label={t(`verdict.${preview.report.verdict}`)} />
