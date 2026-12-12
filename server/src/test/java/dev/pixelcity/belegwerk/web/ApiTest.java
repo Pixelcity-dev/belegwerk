@@ -92,7 +92,7 @@ class ApiTest {
     var db = TestDb.db();
     db.update("truncate users, organizations cascade"); // ApiTest owns the setup flow
     var cfg = new Config("", "", "", data, Path.of(System.getProperty("kosit.config.dir")), data.resolve("web"), 0,
-        "http://localhost", true, 10, false, "", Crypto.token().substring(0, 32).getBytes(StandardCharsets.US_ASCII));
+        "http://localhost", true, 10, false, "", "https://cloud.beispiel.invalid", Crypto.token().substring(0, 32).getBytes(StandardCharsets.US_ASCII));
     var validator = TestEnv.validator();
     var archive = new Archive(data.resolve("archive"));
     var inbox = new Inbox(db, archive, validator, cfg.maxUploadBytes());
@@ -336,6 +336,36 @@ class ApiTest {
     assertEquals(9, info.get("limits").get("invoicesPerMonth").get("used").asInt());
     assertEquals(200, owner.get(path).status());
     assertEquals(200, owner.get("/api/v1/orgs/" + org + "/archive/export").status());
+  }
+
+  @Test @Order(15)
+  void operatorAdminIsRestrictedAndActionsAreAudited() throws Exception {
+    assertEquals(403, member.get("/api/v1/admin/overview").status());
+    assertEquals(403, member.get("/api/v1/admin/users").status());
+    assertEquals(401, new Client().get("/api/v1/admin/orgs").status());
+    var ov = owner.get("/api/v1/admin/overview").json();
+    assertEquals("test", ov.get("edition").asText());
+    assertTrue(ov.get("users").asInt() >= 2);
+    assertTrue(owner.get("/api/v1/admin/orgs").json().get(0).has("invoicesThisMonth"));
+    assertTrue(owner.send("POST", "/api/v1/admin/orgs/" + org + "/verify", null).json().get("ok").asBoolean());
+
+    // a user who lost the authenticator: operator resets 2FA, the user is signed out and can log in with the password
+    var max = new Client();
+    var creds = Map.of("email", "max@beispiel.invalid", "password", "noch-ein-langes-passwort");
+    assertEquals(200, max.send("POST", "/api/v1/auth/login", creds).status());
+    String secret = max.send("POST", "/api/v1/me/2fa/start", null).json().get("secret").asText();
+    long step = java.time.Instant.now().getEpochSecond() / 30;
+    assertEquals(200, max.send("POST", "/api/v1/me/2fa/enable", Map.of("code", dev.pixelcity.belegwerk.auth.Totp.code(dev.pixelcity.belegwerk.auth.Totp.decode(secret), step))).status());
+    String maxId = null;
+    for (var u : owner.get("/api/v1/admin/users").json()) if (u.get("email").asText().equals("max@beispiel.invalid")) maxId = u.get("id").asText();
+    assertNotNull(maxId);
+    assertEquals(204, owner.send("POST", "/api/v1/admin/users/" + maxId + "/reset-2fa", null).status());
+    assertEquals(401, max.get("/api/v1/me").status(), "sessions are revoked");
+    assertEquals(200, new Client().send("POST", "/api/v1/auth/login", creds).status());
+    assertEquals(204, owner.send("POST", "/api/v1/admin/users/" + maxId + "/unlock", null).status());
+    assertEquals(404, owner.send("POST", "/api/v1/admin/users/00000000-0000-7000-8000-000000000000/unlock", null).status());
+    assertEquals(java.util.List.of(), TestDb.db().tx(Audit::verify));
+    assertEquals(2L, TestDb.db().one("select count(*) as n from audit_log where action in ('admin.user_unlocked', 'admin.two_factor_reset')").get("n"));
   }
 
 }

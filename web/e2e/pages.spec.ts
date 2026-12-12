@@ -25,7 +25,7 @@ test("signed-in pages are accessible at three widths", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/ausgang", "/ausgang/neu", "/eingang", "/pruefen", "/archiv", "/auditlog", "/einstellungen", "/einstellungen/unternehmen", "/einstellungen/mitglieder", "/einstellungen/plan"]) {
+    for (const path of ["/", "/ausgang", "/ausgang/neu", "/eingang", "/pruefen", "/archiv", "/auditlog", "/einstellungen", "/einstellungen/unternehmen", "/einstellungen/mitglieder", "/einstellungen/plan", "/admin"]) {
       await page.goto(path);
       await expect(page.locator("main h1")).toBeVisible();
       await page.waitForLoadState("networkidle");

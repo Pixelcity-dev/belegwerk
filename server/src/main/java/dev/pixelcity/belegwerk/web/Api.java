@@ -124,6 +124,20 @@ public final class Api {
       get("me", ctx -> ctx.json(me(user(ctx))));
       patch("me", this::updateMe);
       post("me/password", this::changePassword);
+      path("admin", () -> {
+        get("overview", this::adminOverview);
+        get("users", ctx -> { operator(ctx); ctx.json(db.query("select u.id, u.name, u.email, u.is_operator, u.totp_enabled, u.locked_until, u.failed_logins, u.created_at, "
+            + "(select count(*) from memberships m where m.user_id = u.id) as orgs from users u order by u.created_at")); });
+        post("users/{uid}/unlock", this::adminUnlock);
+        post("users/{uid}/reset-2fa", this::adminReset2fa);
+        get("orgs", this::adminOrgs);
+        post("orgs/{oid}/verify", ctx -> {
+          var u = operator(ctx);
+          UUID oid = uuid(ctx.pathParam("oid"));
+          found(db.one("select id from organizations where id = ?", oid));
+          ctx.json(integrityCheck(oid, u.label()));
+        });
+      });
       post("me/2fa/start", this::twoFactorStart);
       post("me/2fa/enable", this::twoFactorEnable);
       post("me/2fa/disable", this::twoFactorDisable);
@@ -448,6 +462,8 @@ public final class Api {
     m.put("name", u.name());
     m.put("language", u.language());
     m.put("operator", u.operator());
+    m.put("edition", edition.name());
+    m.put("upgradeUrl", cfg.upgradeUrl());
     m.put("twoFactor", db.one("select totp_enabled from users where id = ?", u.id()).get("totpEnabled"));
     m.put("orgs", db.query("select o.id, o.name, m.role from memberships m join organizations o on o.id = m.org_id where m.user_id = ? order by o.name", u.id()));
     m.put("permissions", Auth.PERMISSIONS);
@@ -696,6 +712,69 @@ public final class Api {
       return null;
     });
     ctx.status(204);
+  }
+
+  // ---------- instance administration (operators only) ----------
+
+  private Auth.User operator(Context ctx) {
+    var u = user(ctx);
+    if (!u.operator()) throw Problem.forbidden("operator");
+    return u;
+  }
+
+  private void adminOverview(Context ctx) {
+    operator(ctx);
+    var m = new LinkedHashMap<String, Object>(db.one("select (select count(*) from users) as users, (select count(*) from organizations) as orgs, "
+        + "(select count(*) from documents) as documents, (select coalesce(sum(size), 0) from documents) as bytes, "
+        + "(select count(*) from (select distinct on (org_id) ok from integrity_checks order by org_id, created_at desc) c where not c.ok) as failing_checks, "
+        + "(select count(*) from users where locked_until > now()) as locked_users"));
+    m.put("version", Main.VERSION);
+    m.put("edition", edition.name());
+    m.put("validator", validator.engineName());
+    m.put("masterKeySet", cfg.masterKey() != null);
+    m.put("https", cfg.secureCookies());
+    m.put("publicValidator", cfg.publicValidator());
+    m.put("upgradeUrlSet", !cfg.upgradeUrl().isBlank());
+    ctx.json(m);
+  }
+
+  private void adminUnlock(Context ctx) {
+    var op = operator(ctx);
+    UUID uid = uuid(ctx.pathParam("uid"));
+    db.tx(c -> {
+      if (Db.update(c, "update users set failed_logins = 0, locked_until = null, updated_at = now() where id = ?", uid) == 0) throw Problem.notFound();
+      Audit.log(c, null, op.id(), op.label(), "admin.user_unlocked", uid.toString(), Map.of(), ip(ctx));
+      return null;
+    });
+    ctx.status(204);
+  }
+
+  /** For users who lost their authenticator and recovery codes. Also signs the user out everywhere. */
+  private void adminReset2fa(Context ctx) {
+    var op = operator(ctx);
+    UUID uid = uuid(ctx.pathParam("uid"));
+    db.tx(c -> {
+      if (Db.update(c, "update users set totp_enabled = false, totp_secret_enc = null, recovery_codes = '[]', totp_last_step = 0, updated_at = now() where id = ?", uid) == 0) throw Problem.notFound();
+      Db.update(c, "delete from sessions where user_id = ?", uid);
+      Audit.log(c, null, op.id(), op.label(), "admin.two_factor_reset", uid.toString(), Map.of(), ip(ctx));
+      return null;
+    });
+    ctx.status(204);
+  }
+
+  private void adminOrgs(Context ctx) {
+    operator(ctx);
+    ctx.json(db.query("select o.id, o.name, o.created_at, (select count(*) from memberships where org_id = o.id) as members, "
+        + "(select count(*) from invoices_outgoing where org_id = o.id and finalised_at >= date_trunc('month', now())) as invoices_this_month, "
+        + "(select count(*) from mailboxes where org_id = o.id) as mailboxes, "
+        + "(select count(*) from documents where org_id = o.id) as files, (select coalesce(sum(size), 0) from documents where org_id = o.id) as bytes, "
+        + "(select ok from integrity_checks where org_id = o.id order by created_at desc limit 1) as last_check_ok, "
+        + "(select created_at from integrity_checks where org_id = o.id order by created_at desc limit 1) as last_check_at "
+        + "from organizations o order by o.created_at"));
+  }
+
+  private static UUID uuid(String s) {
+    try { return UUID.fromString(s); } catch (IllegalArgumentException e) { throw Problem.notFound(); }
   }
 
   private static long membersAndInvites(Connection c, UUID org) throws java.sql.SQLException {

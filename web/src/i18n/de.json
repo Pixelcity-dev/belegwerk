@@ -45,7 +45,8 @@
     "language": "Sprache wechseln",
     "logout": "Abmelden",
     "source": "Quellcode (AGPL-3.0)",
-    "license": "Lizenz: AGPL-3.0"
+    "license": "Lizenz: AGPL-3.0",
+    "admin": "Verwaltung"
   },
   "auth": {
     "loginTitle": "Anmelden",
@@ -378,7 +379,9 @@
       "mailbox.updated": "Postfach geändert",
       "mailbox.deleted": "Postfach gelöscht",
       "user.two_factor_enabled": "Zwei-Faktor aktiviert",
-      "user.two_factor_disabled": "Zwei-Faktor deaktiviert"
+      "user.two_factor_disabled": "Zwei-Faktor deaktiviert",
+      "admin.user_unlocked": "Benutzer entsperrt (Verwaltung)",
+      "admin.two_factor_reset": "Zwei-Faktor zurückgesetzt (Verwaltung)"
     }
   },
   "settings": {
@@ -693,5 +696,54 @@
       "invoicesPerMonth": "Abgeschlossene Rechnungen in diesem Monat",
       "mailboxes": "Postfächer"
     }
+  },
+  "upgrade": {
+    "line": "Community-Ausgabe.",
+    "cta": "Auf Cloud upgraden",
+    "title": "Belegwerk Cloud",
+    "noLimits": "Keine Limits für Mitglieder, Rechnungen und Postfächer",
+    "hosting": "Gehostet in Deutschland, mit automatischen Backups und Updates",
+    "support": "Support durch das Belegwerk-Team"
+  },
+  "admin": {
+    "title": "Verwaltung",
+    "description": "Betrieb dieser Instanz: Zustand, Benutzer und Organisationen. Nur für Betreiber.",
+    "instance": "Instanz",
+    "version": "Version",
+    "validator": "Validator",
+    "https": "HTTPS",
+    "masterKey": "Instanzschlüssel gesetzt",
+    "yes": "Ja",
+    "no": "Nein",
+    "users": "Benutzer",
+    "lockedCount_one": "{{count}} gesperrt",
+    "lockedCount_other": "{{count}} gesperrt",
+    "orgs": "Organisationen",
+    "files": "Archiv",
+    "publicValidator": "Öffentlicher Validator",
+    "failingTitle": "Integritätsfehler im Archiv",
+    "failingText_one": "Bei {{count}} Organisation ist die letzte Integritätsprüfung fehlgeschlagen. Prüfen Sie die Protokolle und stellen Sie die Daten aus dem Backup wieder her.",
+    "failingText_other": "Bei {{count}} Organisationen ist die letzte Integritätsprüfung fehlgeschlagen. Prüfen Sie die Protokolle und stellen Sie die Daten aus dem Backup wieder her.",
+    "orgsTitle": "Organisationen",
+    "org": "Organisation",
+    "members": "Mitglieder",
+    "invoicesMonth": "Rechnungen im Monat",
+    "mailboxes": "Postfächer",
+    "storage": "Dateien",
+    "lastCheck": "Letzte Integritätsprüfung",
+    "verifyOk": "Archiv unverändert",
+    "verifyFailed": "Abweichung im Archiv gefunden",
+    "usersTitle": "Benutzer",
+    "created": "Angelegt",
+    "operator": "(Betreiber)",
+    "locked": "Gesperrt",
+    "active": "Aktiv",
+    "unlock": "Entsperren",
+    "unlocked": "Benutzer entsperrt",
+    "reset2fa": "2FA zurücksetzen",
+    "resetTitle": "Zwei-Faktor zurücksetzen",
+    "resetText": "{{name}} verliert die Zwei-Faktor-Authentifizierung und wird überall abgemeldet. Tun Sie das nur, wenn die Person ihre Identität nachgewiesen hat.",
+    "resetDone": "Zwei-Faktor zurückgesetzt",
+    "note": "Alle Aktionen werden im Audit-Log festgehalten. Benutzer lassen sich hier nicht löschen: Belege und Audit-Einträge verweisen auf sie."
   }
 }

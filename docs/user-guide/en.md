@@ -52,6 +52,10 @@ export** contains all files, an index (JSON, CSV), checksums and a signed summar
 
 In this version archived documents are never deleted.
 
+## Administration (operators only)
+
+The operator sees **Administration** in the sidebar: instance health, all users (unlock, reset two-factor) and all organisations with usage and integrity check. All actions are in the audit log.
+
 ## Audit log
 
 Every security-relevant or data-changing action is recorded with person, time and IP address. Each

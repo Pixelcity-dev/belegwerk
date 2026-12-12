@@ -6,6 +6,7 @@ import { Shell } from "./components/Shell";
 import { Loading } from "./components/ui";
 import { SessionProvider } from "./session";
 
+const AdminPage = lazy(() => import("./pages/Admin").then((m) => ({ default: m.AdminPage })));
 const ArchivePage = lazy(() => import("./pages/Archive").then((m) => ({ default: m.ArchivePage })));
 const AuditPage = lazy(() => import("./pages/Audit").then((m) => ({ default: m.AuditPage })));
 const Dashboard = lazy(() => import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })));
@@ -75,6 +76,7 @@ const tree = root.addChildren([
     page("/eingang", () => <InboxList />),
     routes.inboxDetail,
     page("/archiv", () => <ArchivePage />),
+    page("/admin", () => <AdminPage />),
     page("/auditlog", () => <AuditPage />),
     page("/einstellungen", () => <SettingsPage />),
     routes.settings,

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Archive, ArrowDownToLine, ArrowUpFromLine, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, ShieldCheck, X,
+  Archive, ArrowDownToLine, ArrowUpFromLine, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ScrollText, Server, Settings, ShieldCheck, X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ import { api, type Permission } from "../api";
 import { useSession } from "../session";
 import { Select, cx } from "./ui";
 
-type Item = { to: string; key: string; icon: typeof Archive; perm?: Permission };
+type Item = { to: string; key: string; icon: typeof Archive; perm?: Permission; operator?: boolean };
 const groups: { key?: string; items: Item[] }[] = [
   { items: [{ to: "/", key: "nav.overview", icon: LayoutDashboard }] },
   { key: "nav.invoices", items: [
@@ -21,6 +21,7 @@ const groups: { key?: string; items: Item[] }[] = [
     { to: "/archiv", key: "nav.archive", icon: Archive },
     { to: "/auditlog", key: "nav.audit", icon: ScrollText, perm: "audit.read" },
     { to: "/einstellungen", key: "nav.settings", icon: Settings },
+    { to: "/admin", key: "nav.admin", icon: Server, operator: true },
   ] },
 ];
 
@@ -69,7 +70,7 @@ export function Shell({ children, sourceUrl }: { children: ReactNode; sourceUrl?
           <div key={gi} className="mb-3">
             {g.key && !rail && <p className="px-2.5 pb-1 text-xs font-medium text-fg-3">{t(g.key)}</p>}
             <ul className="flex flex-col gap-0.5">
-              {g.items.filter((i) => !i.perm || can(i.perm)).map((i) => (
+              {g.items.filter((i) => (!i.perm || can(i.perm)) && (!i.operator || me.operator)).map((i) => (
                 <li key={i.to}>
                   <Link to={i.to} title={rail ? t(i.key) : undefined} aria-current={active(i.to) ? "page" : undefined}
                     className={cx("flex h-8 items-center gap-2.5 rounded-ctl text-base", rail ? "justify-center" : "px-2.5",
@@ -86,6 +87,12 @@ export function Shell({ children, sourceUrl }: { children: ReactNode; sourceUrl?
       </div>
       {!rail && (
         <div className="border-t border-line px-4 py-3 text-xs text-fg-3">
+          {me.edition === "community" && me.upgradeUrl && (
+            <p className="mb-2 text-fg-2">
+              {t("upgrade.line")}{" "}
+              <a href={me.upgradeUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">{t("upgrade.cta")}</a>
+            </p>
+          )}
           <p>Belegwerk by Pixelcity · 0.1.0</p>
           <p className="mt-0.5">
             {sourceUrl ? <a className="underline hover:text-fg" href={sourceUrl}>{t("nav.source")}</a> : t("nav.license")}

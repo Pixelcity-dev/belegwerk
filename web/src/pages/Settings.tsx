@@ -21,8 +21,8 @@ export function SettingsPage() {
     <>
       <PageHeader title={t("settings.title")} />
       <div className="flex flex-col gap-6 md:flex-row">
-        <nav aria-label={t("settings.sections")} className="md:w-48 md:shrink-0">
-          <ul className="flex gap-1 overflow-x-auto md:flex-col">
+        <nav aria-label={t("settings.sections")} className="md:w-60 md:shrink-0">
+          <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
             {tabs.map((k) => (
               <li key={k}><Link to="/einstellungen/$tab" params={{ tab: k }} aria-current={current === k ? "page" : undefined}
                 className={cx("block h-8 rounded-ctl px-2.5 leading-8 whitespace-nowrap", current === k ? "bg-accent-subtle font-medium text-accent" : "text-fg-2 hover:bg-subtle hover:text-fg")}>
@@ -467,12 +467,13 @@ interface Limit { used: number; max: number | "" }
 /** Edition and usage against its limits. Limits only stop creating new items; existing data stays readable and exportable. */
 function PlanSettings() {
   const { t } = useTranslation();
-  const { base } = useSession();
+  const { base, me } = useSession();
   const q = useQuery({ queryKey: ["edition", base], queryFn: () => api.get<{ name: string; limits: Record<string, Limit> }>(`${base}/edition`) });
   if (q.isPending) return <Loading rows={4} />;
   if (q.error) return <ErrorState error={q.error} retry={q.refetch} />;
   const rows = Object.entries(q.data.limits);
   return (
+    <div className="flex flex-col gap-4">
     <Card title={t("plan.title")} actions={<StatusChip status="ok" label={t(`plan.names.${q.data.name}`, { defaultValue: q.data.name })} />}>
       <p className="mb-4 text-base text-fg-2">{t("plan.description")}</p>
       <ul className="flex flex-col gap-4">
@@ -497,5 +498,14 @@ function PlanSettings() {
       </ul>
       <p className="mt-5 text-sm text-fg-2">{t("plan.never")}</p>
     </Card>
+    {me.edition === "community" && me.upgradeUrl && (
+      <Card title={t("upgrade.title")}>
+        <ul className="mb-4 list-disc pl-5 text-base text-fg-2">
+          <li>{t("upgrade.noLimits")}</li><li>{t("upgrade.hosting")}</li><li>{t("upgrade.support")}</li>
+        </ul>
+        <a href={me.upgradeUrl} target="_blank" rel="noopener noreferrer"><Button variant="primary">{t("upgrade.cta")}</Button></a>
+      </Card>
+    )}
+    </div>
   );
 }

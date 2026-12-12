@@ -22,6 +22,7 @@ All settings are environment variables, documented in `.env.example`.
 | `BELEGWERK_BASE_URL` | `http://localhost` | With `https://`, cookies are `Secure` and HSTS is sent. |
 | `BELEGWERK_SITE` | `:80` | Caddy site address; a domain name enables automatic HTTPS. |
 | `BELEGWERK_SOURCE_URL` | empty | Source link in the sidebar (AGPL-3.0 section 13). |
+| `BELEGWERK_UPGRADE_URL` | empty | Cloud address for the quiet upgrade notice (community edition only; hidden when empty). |
 | `BELEGWERK_PUBLIC_VALIDATOR` | `true` | `false` disables `/pruefen` for visitors without an account. |
 | `BELEGWERK_MAX_UPLOAD_MB` | `10` | Per file. |
 

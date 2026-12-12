@@ -25,6 +25,20 @@ Limits only stop creating new items (HTTP 402, code `limit_reached`). They never
 validating, downloading, exporting, or the archive integrity check, so a downgrade cannot lock
 anyone out of their data. Usage is shown under **Einstellungen → Plan**.
 
+## Upgrade notice
+
+Community installations show a one-line "Upgrade to Cloud" link in the sidebar footer and a card under
+**Einstellungen → Plan** (no popups, no banners). Both appear only when `BELEGWERK_UPGRADE_URL` is set,
+so self-hosters see nothing until the official images set it. The card text lists only what the cloud
+really offers today: no limits, hosting in Germany with backups and updates, support. Add paid
+features to it once they exist, and have the wording reviewed.
+
+## Instance administration
+
+Operators (the account created in setup) get **Verwaltung** in the sidebar: instance health, all
+users (unlock, reset 2FA with sign-out everywhere) and all organisations (usage, integrity check).
+Actions are written to the audit log. Users cannot be deleted from the interface.
+
 ## Paid-only features (private module, not built yet)
 
 API keys and webhooks, DATEV export, analytics and the readiness view. They are deliberately **not**

@@ -45,7 +45,8 @@
     "language": "Switch language",
     "logout": "Sign out",
     "source": "Source code (AGPL-3.0)",
-    "license": "Licence: AGPL-3.0"
+    "license": "Licence: AGPL-3.0",
+    "admin": "Administration"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -378,7 +379,9 @@
       "mailbox.updated": "Mailbox changed",
       "mailbox.deleted": "Mailbox deleted",
       "user.two_factor_enabled": "Two-factor turned on",
-      "user.two_factor_disabled": "Two-factor turned off"
+      "user.two_factor_disabled": "Two-factor turned off",
+      "admin.user_unlocked": "User unlocked (administration)",
+      "admin.two_factor_reset": "Two-factor reset (administration)"
     }
   },
   "settings": {
@@ -693,5 +696,54 @@
       "invoicesPerMonth": "Invoices finalised this month",
       "mailboxes": "Mailboxes"
     }
+  },
+  "upgrade": {
+    "line": "Community edition.",
+    "cta": "Upgrade to Cloud",
+    "title": "Belegwerk Cloud",
+    "noLimits": "No limits on members, invoices and mailboxes",
+    "hosting": "Hosted in Germany, with automatic backups and updates",
+    "support": "Support from the Belegwerk team"
+  },
+  "admin": {
+    "title": "Administration",
+    "description": "Running this instance: health, users and organisations. Operators only.",
+    "instance": "Instance",
+    "version": "Version",
+    "validator": "Validator",
+    "https": "HTTPS",
+    "masterKey": "Instance key set",
+    "yes": "Yes",
+    "no": "No",
+    "users": "Users",
+    "lockedCount_one": "{{count}} locked",
+    "lockedCount_other": "{{count}} locked",
+    "orgs": "Organisations",
+    "files": "Archive",
+    "publicValidator": "Public validator",
+    "failingTitle": "Archive integrity failure",
+    "failingText_one": "The last integrity check failed for {{count}} organisation. Check the logs and restore the data from backup.",
+    "failingText_other": "The last integrity check failed for {{count}} organisations. Check the logs and restore the data from backup.",
+    "orgsTitle": "Organisations",
+    "org": "Organisation",
+    "members": "Members",
+    "invoicesMonth": "Invoices this month",
+    "mailboxes": "Mailboxes",
+    "storage": "Files",
+    "lastCheck": "Last integrity check",
+    "verifyOk": "Archive unchanged",
+    "verifyFailed": "Archive mismatch found",
+    "usersTitle": "Users",
+    "created": "Created",
+    "operator": "(operator)",
+    "locked": "Locked",
+    "active": "Active",
+    "unlock": "Unlock",
+    "unlocked": "User unlocked",
+    "reset2fa": "Reset 2FA",
+    "resetTitle": "Reset two-factor",
+    "resetText": "{{name}} loses two-factor authentication and is signed out everywhere. Do this only after the person has proven their identity.",
+    "resetDone": "Two-factor reset",
+    "note": "All actions are recorded in the audit log. Users cannot be deleted here: documents and audit entries refer to them."
   }
 }

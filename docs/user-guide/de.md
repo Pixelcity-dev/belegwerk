@@ -56,6 +56,10 @@ vergleichen Sie den angezeigten Schlüssel mit dem Signaturschlüssel unter **Ar
 
 In dieser Version werden archivierte Belege nie gelöscht.
 
+## Verwaltung (nur Betreiber)
+
+Der Betreiber sieht in der Seitenleiste **Verwaltung**: Zustand der Instanz, alle Benutzer (entsperren, Zwei-Faktor zurücksetzen) und alle Organisationen mit Nutzung und Integritätsprüfung. Alle Aktionen stehen im Audit-Log.
+
 ## Audit-Log
 
 Jede sicherheits- oder datenrelevante Aktion wird mit Person, Zeitpunkt und IP-Adresse
