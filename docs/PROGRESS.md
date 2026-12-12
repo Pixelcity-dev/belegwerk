@@ -15,6 +15,7 @@ Last update: 2026-12-12
 | UI: dashboard, invoices, editor, inbox, validator (public too), archive, audit log, settings | done | Playwright + axe at 1440, 1024 and 390 px: no violations |
 | Design tokens, contrast, i18n de/en | done | `pnpm lint` (contrast and catalogue check) |
 | Packaging | done | `docker compose up` from scratch, doctor ok, finalise and export inside the container |
+| Backup and restore | drill executed 2026-12-12 | `docs/OPERATIONS.md` commands run on the compose stack; integrity check ok after restore |
 
 Test count: 124 backend tests, 2 end-to-end suites (axe on 12 pages × 3 widths).
 
