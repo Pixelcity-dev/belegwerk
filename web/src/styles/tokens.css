@@ -1,17 +1,19 @@
-/* Belegwerk design tokens, "Classic White". Single source: scripts/check-contrast.mjs reads this file. */
+/* Belegwerk design tokens, "White-Green". Single source: scripts/check-contrast.mjs reads this file.
+   Accent is a deep, blue-leaning engineering green; status "success" stays the brighter #15803D so the
+   two read differently (status chips also always carry an icon and a label). */
 :root {
-  --bg-canvas: #F8FAFC;
+  --bg-canvas: #F7F9F8;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --border-input: #7F8EA3;
-  --text: #0F172A;
-  --text-secondary: #475569;
-  --text-tertiary: #64748B;
-  --accent: #2F5BEA;
-  --accent-hover: #2449C7;
-  --accent-subtle: #EEF2FF;
+  --bg-subtle: #EEF3F0;
+  --border: #DCE4DF;
+  --border-strong: #C2CEC7;
+  --border-input: #7A8B83;
+  --text: #0E1A15;
+  --text-secondary: #44524B;
+  --text-tertiary: #5E6B65;
+  --accent: #0F6B4C;
+  --accent-hover: #0A5039;
+  --accent-subtle: #E7F2EC;
   --success: #15803D;
   --success-bg: #F0FDF4;
   --success-border: #BBF7D0;
@@ -22,32 +24,33 @@
   --danger-bg: #FEF2F2;
   --danger-border: #FECACA;
 
-  --chart-1: #2F5BEA;
-  --chart-2: #0F766E;
+  /* series order: green, blue, amber, violet, rose, slate; no second green so series never blur */
+  --chart-1: #0F6B4C;
+  --chart-2: #2B59C3;
   --chart-3: #B45309;
   --chart-4: #7C3AED;
   --chart-5: #BE123C;
   --chart-6: #475569;
-  --chart-grid: #E2E8F0;
+  --chart-grid: #DCE4DF;
 
-  --shadow-raised: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .08);
+  --shadow-raised: 0 1px 2px rgba(14, 26, 21, .06), 0 8px 24px rgba(14, 26, 21, .08);
   --motion: 150ms ease-out;
 }
 
 /* Dark tokens are prepared but not enabled (flag ui.dark_mode, deferred). */
 :root[data-theme="dark"] {
-  --bg-canvas: #0B1120;
-  --bg-surface: #111827;
-  --bg-subtle: #1E293B;
-  --border: #1F2A3C;
-  --border-strong: #334155;
-  --border-input: #64748B;
-  --text: #E2E8F0;
-  --text-secondary: #A8B3C4;
-  --text-tertiary: #94A3B8;
-  --accent: #7C9BFF;
-  --accent-hover: #9DB4FF;
-  --accent-subtle: #1B2550;
+  --bg-canvas: #0A120F;
+  --bg-surface: #101B16;
+  --bg-subtle: #172620;
+  --border: #1E2F27;
+  --border-strong: #2E4439;
+  --border-input: #6B8077;
+  --text: #E3ECE7;
+  --text-secondary: #A9B8B0;
+  --text-tertiary: #8FA097;
+  --accent: #4FC28F;
+  --accent-hover: #74D3A8;
+  --accent-subtle: #133527;
   --success: #4ADE80;
   --warning: #FBBF24;
   --danger: #F87171;

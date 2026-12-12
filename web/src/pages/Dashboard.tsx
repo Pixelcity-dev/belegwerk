@@ -46,7 +46,7 @@ export function Dashboard() {
     <>
       <PageHeader title={t("dashboard.title")}
         actions={<>
-          <Select aria-label={t("dashboard.range")} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-40">
+          <Select aria-label={t("dashboard.range")} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-44">
             {[7, 30, 90].map((n) => <option key={n} value={n}>{t("dashboard.lastDays", { count: n })}</option>)}
           </Select>
           {can("invoices.write") && <Link to="/ausgang/neu"><Button variant="primary"><Plus aria-hidden size={15} />{t("outgoing.new")}</Button></Link>}

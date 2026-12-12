@@ -1,7 +1,7 @@
-# Design system: Classic White
+# Design system: White-Green
 
-A calm, light dashboard: white surfaces on a light grey canvas, thin borders, one accent colour,
-data first. The tokens live in one file, `web/src/styles/tokens.css`, and are mapped to Tailwind in
+A calm, precise dashboard: white surfaces on a green-tinted off-white canvas, thin borders, one deep
+engineering-green accent, data first. The tokens live in one file, `web/src/styles/tokens.css`, and are mapped to Tailwind in
 `web/src/styles/app.css`. `pnpm lint` runs `scripts/check-contrast.mjs`, which fails below 4.5:1
 for text and 3:1 for control borders and chart marks.
 
@@ -15,7 +15,7 @@ for text and 3:1 for control borders and chart marks.
 
 | Do | Do not |
 | --- | --- |
-| Use the accent (`#2F5BEA`) only for interactive or active things | Use colour for decoration, gradients or glass effects |
+| Use the accent (`#0F6B4C`) only for interactive or active things; status green (`#15803D`) only for status | Use colour for decoration, gradients or glass effects |
 | Give every status an icon and a text label (`StatusChip`) | Signal status by colour alone |
 | Use tabular numerals for money, counts and dates; mono for IDs, hashes and rule IDs | Mix number widths in columns |
 | Right-align numeric table columns | |
