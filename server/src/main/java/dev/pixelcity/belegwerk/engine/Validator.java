@@ -49,7 +49,7 @@ public final class Validator {
     String sha = Hashes.sha256(bytes);
     if (Detect.isPdf(bytes)) return validatePdf(fileName, bytes, sha, warningsAsErrors);
     if (!Detect.looksLikeXml(bytes)) {
-      return new Report("unsupported", fileName, null, null, null, null, null, sha,
+      return new Report("unsupported", fileName, null, null, null, null, null, sha, null,
           List.of(issue("error", "xml", "BW-FORMAT", "Die Datei ist weder XML noch PDF. / The file is neither XML nor PDF.")));
     }
     return validateXml(fileName, bytes, "xml", sha, List.of(), warningsAsErrors);
@@ -68,7 +68,7 @@ public final class Validator {
       issues.add(issue("error", "xml", "BW-NO-XML",
           "Die PDF enthält keine eingebetteten Rechnungsdaten (XML). Eine reine PDF ist keine E-Rechnung. / "
               + "The PDF contains no embedded invoice XML. A plain PDF is not an e-invoice."));
-      return new Report("not_einvoice", fileName, "pdf", null, null, null, null, sha, issues);
+      return new Report("not_einvoice", fileName, "pdf", null, null, null, null, sha, null, issues);
     }
     return validateXml(fileName, xml, "pdf", sha, pdfIssues, warningsAsErrors);
   }
@@ -81,7 +81,7 @@ public final class Validator {
     } catch (Detect.Rejected e) {
       var issues = new ArrayList<>(pdfIssues);
       issues.add(issue("error", "xml", "BW-XML", e.getMessage()));
-      return new Report("invalid", fileName, container, null, null, null, null, sha, issues);
+      return new Report("invalid", fileName, container, null, null, null, null, sha, null, issues);
     }
     var issues = new ArrayList<>(pdfIssues);
 
@@ -90,7 +90,7 @@ public final class Validator {
           "Das Profil " + info.profile() + " enthält keine Rechnungspositionen und erfüllt EN 16931 nicht. "
               + "Es ist keine gültige E-Rechnung im B2B-Verkehr. / The profile " + info.profile()
               + " has no invoice lines and does not meet EN 16931. It is not a valid e-invoice for B2B."));
-      return new Report("not_einvoice", fileName, container, info.syntax(), info.profile(), info.guideline(), null, sha, issues);
+      return new Report("not_einvoice", fileName, container, info.syntax(), info.profile(), info.guideline(), null, sha, info.summary(), issues);
     }
 
     String engine;
@@ -105,7 +105,7 @@ public final class Validator {
     boolean pdfOk = pdfIssues.stream().noneMatch(i -> i.severity().equals("error"));
     boolean warningsBlock = warningsAsErrors && issues.stream().anyMatch(i -> i.severity().equals("warning"));
     String verdict = accepted && pdfOk && !warningsBlock ? "valid" : "invalid";
-    return new Report(verdict, fileName, container, info.syntax(), info.profile(), info.guideline(), engine, sha, issues);
+    return new Report(verdict, fileName, container, info.syntax(), info.profile(), info.guideline(), engine, sha, info.summary(), issues);
   }
 
   private boolean kosit(String fileName, byte[] xml, List<Report.Issue> out) {

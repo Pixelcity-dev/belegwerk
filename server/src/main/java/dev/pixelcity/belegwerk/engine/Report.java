@@ -13,6 +13,7 @@ public record Report(
     String guideline,   // raw CustomizationID / GuidelineSpecifiedDocumentContextParameter
     String engine,      // which official validator decided, with versions
     String sha256,
+    Detect.Summary summary,
     List<Issue> issues) {
 
   /** severity: error | warning | info. part: xml | pdfa. */

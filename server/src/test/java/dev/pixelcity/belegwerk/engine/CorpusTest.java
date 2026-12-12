@@ -69,6 +69,19 @@ class CorpusTest {
   }
 
   @Test
+  void plainPdfIsNotAnEInvoice() throws Exception {
+    var out = new java.io.ByteArrayOutputStream();
+    try (var doc = new org.apache.pdfbox.pdmodel.PDDocument()) {
+      doc.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+      doc.save(out);
+    }
+    Report r = validator.validate("scan.pdf", out.toByteArray(), false);
+    assertEquals("not_einvoice", r.verdict());
+    assertTrue(r.issues().stream().anyMatch(i -> "BW-NO-XML".equals(i.ruleId())));
+    assertTrue(r.issues().stream().anyMatch(i -> "pdfa".equals(i.part()) && i.severity().equals("error")), "a plain PDF is not PDF/A");
+  }
+
+  @Test
   void plainTextIsUnsupported() {
     assertEquals("unsupported", validator.validate("a.txt", "hello".getBytes(), false).verdict());
   }
