@@ -249,7 +249,7 @@ export function Dropzone({ onFiles, multiple = true, accept = ".xml,.pdf,.zip", 
 export function Table({ children, label }: { children: ReactNode; label: string }) {
   return (
     // focusable so keyboard users can scroll wide tables (WCAG 2.1.1)
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={label}>
+    <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={label}>
       <table aria-label={label} className="w-full border-collapse text-sm">{children}</table>
     </div>
   );

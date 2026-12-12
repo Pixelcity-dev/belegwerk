@@ -15,12 +15,13 @@ Last update: 2026-12-12
 | UI: dashboard, invoices, editor, inbox, validator (public too), archive, audit log, settings | done | Playwright + axe at 1440, 1024 and 390 px: no violations |
 | Design tokens, contrast, i18n de/en, Geist fonts | done | `pnpm lint` (contrast and catalogue check) |
 | Two-factor login (TOTP, recovery codes) | done | `TotpTest`, `ApiTest`, browser test |
+| Responsive: no overflow on any page at 320 to 1440 px | done | `responsive.spec.ts` |
 | Admin interface for operators; quiet upgrade notice | done | `ApiTest` (403 for non-operators, audited actions), browser |
 | Editions: community limits, cloud plug-in point, Plan page | done | `EditionTest`, `ApiTest` (402 at the limit, reading still works), plug-in jar verified in the image; see `docs/EDITIONS.md` |
 | Packaging | done | `docker compose up` from scratch, doctor ok, finalise and export inside the container |
 | Backup and restore | drill executed 2026-12-12 | `docs/OPERATIONS.md` commands run on the compose stack; integrity check ok after restore |
 
-Test count: 132 backend tests; 6 browser tests (axe on 12 pages × 3 widths, create/finalise/credit note, inbox upload/approve/reject, validator, settings, two-factor login). Run them against a running instance: `just e2e`.
+Test count: 132 backend tests; 8 browser tests (axe on 12 pages × 3 widths, create/finalise/credit note, inbox upload/approve/reject, validator, settings, two-factor login). Run them against a running instance: `just e2e`.
 
 ## Known gaps
 

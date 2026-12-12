@@ -129,7 +129,7 @@ function EditorForm({ id, initial, org }: { id?: string; initial: InvoiceData; o
                           {UNITS.map((u) => <option key={u} value={u}>{t(`units.${u}`)}</option>)}
                         </Select>)}</Field>
                       <Field label={t("editor.unitPrice")} hint={t("editor.netHint")} className="sm:col-span-3">{(p) => <Input {...p} inputMode="decimal" className="text-right tabular" value={l.unitPrice} onChange={(e) => setLine(i, { unitPrice: e.target.value.replace(",", ".") })} />}</Field>
-                      <Field label={t("editor.vatCategory")} className="sm:col-span-5">{(p) => (
+                      <Field label={t("editor.vatCategory")} className="col-span-2 sm:col-span-5">{(p) => (
                         <Select {...p} value={l.vatCategory} onChange={(e) => setLine(i, { vatCategory: e.target.value, vatRate: defaultRate(e.target.value) })}>
                           {VAT_CATEGORIES.map((c) => <option key={c} value={c}>{t(`vat.${c}`)}</option>)}
                         </Select>)}</Field>

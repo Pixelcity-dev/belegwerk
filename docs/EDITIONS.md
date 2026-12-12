@@ -52,6 +52,10 @@ in this repository. Hosting in Germany, automatic backups, updates and support a
 3. The jar goes into `/opt/belegwerk/ext/` of the image (the entrypoint puts that folder on the
    classpath), for example `docker run -v cloud.jar:/opt/belegwerk/ext/cloud.jar:ro belegwerk`.
 
+A local example is kept outside this repository, as the private project would be: `../bw-cloud`
+(`./up.sh` builds `cloud.jar` and starts a separate instance at http://localhost:8081 with its own
+database). It contains only the no-limits edition; no paid features exist yet.
+
 Verified on 2026-12-12 with a stand-in module: the instance started as "cloud edition" with no limits.
 The extension point covers editions only. Paid features that need HTTP routes will need an
 additional interface in the core (they need the session and permission helpers) before the private

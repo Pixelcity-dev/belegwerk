@@ -124,8 +124,8 @@ export function Shell({ children, sourceUrl }: { children: ReactNode; sourceUrl?
             {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           </button>
           <nav aria-label={t("nav.breadcrumbs")} className="min-w-0 flex-1 truncate text-base text-fg-2">
-            <span>{org.name}</span>
-            {current && current.to !== "/" && <><span className="mx-1.5 text-fg-3">/</span><span className="text-fg">{t(current.key)}</span></>}
+            <span className={current && current.to !== "/" ? "hidden sm:inline" : ""}>{org.name}</span>
+            {current && current.to !== "/" && <><span className="mx-1.5 hidden text-fg-3 sm:inline">/</span><span className="text-fg">{t(current.key)}</span></>}
           </nav>
           {me.orgs.length > 1 && (
             <Select aria-label={t("nav.organisation")} value={org.id} onChange={(e) => setOrg(e.target.value)} className="hidden w-48 sm:block">

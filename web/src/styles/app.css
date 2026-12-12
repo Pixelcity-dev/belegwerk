@@ -76,3 +76,9 @@ dialog::backdrop { background: rgba(15, 23, 42, .35); }
   .progress-fill { transition: none; }
 }
 html.reduce-motion .draw { stroke-dashoffset: 0; }
+
+/* phones: the first column (the identifier) stays on one line and pinned while the table scrolls sideways */
+@media (max-width: 639px) {
+  table td:first-child, table th:first-child { position: sticky; left: 0; z-index: 1; white-space: nowrap; background: var(--bg-surface); box-shadow: 1px 0 0 var(--border); }
+  table th:first-child { background: var(--bg-subtle); z-index: 2; }
+}
