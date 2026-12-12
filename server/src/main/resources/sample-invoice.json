@@ -1,0 +1,38 @@
+{
+  "typeCode": "380",
+  "number": "BEISPIEL-0001",
+  "issueDate": "2026-12-01",
+  "dueDate": "2026-12-31",
+  "deliveryDate": "2026-11-28",
+  "currency": "EUR",
+  "buyerReference": "04011000-12345-03",
+  "orderReference": "PO-4711",
+  "paymentTerms": "Zahlbar innerhalb von 30 Tagen ohne Abzug.",
+  "note": "Synthetische Beispielrechnung. Keine echten Daten.",
+  "seller": {
+    "name": "Beispiel Software GmbH",
+    "street": "Musterstraße 1",
+    "zip": "10115",
+    "city": "Berlin",
+    "country": "DE",
+    "vatId": "DE123456789",
+    "email": "rechnung@beispiel.invalid",
+    "contactName": "Erika Mustermann",
+    "contactPhone": "+49 30 1234567",
+    "contactEmail": "erika@beispiel.invalid"
+  },
+  "buyer": {
+    "name": "Kunde Handels AG",
+    "street": "Hauptstraße 5",
+    "zip": "80331",
+    "city": "München",
+    "country": "DE",
+    "email": "einkauf@kunde.invalid"
+  },
+  "payment": { "iban": "DE02120300000000202051", "bic": "BYLADEM1001" },
+  "lines": [
+    { "name": "Beratung", "quantity": "8", "unit": "HUR", "unitPrice": "120.00", "vatCategory": "S", "vatRate": "19" },
+    { "name": "Lizenz Jahresabo", "quantity": "1", "unit": "C62", "unitPrice": "499.99", "vatCategory": "S", "vatRate": "19" },
+    { "name": "Fachbuch", "quantity": "3", "unit": "C62", "unitPrice": "24.95", "vatCategory": "S", "vatRate": "7" }
+  ]
+}
