@@ -1,0 +1,9 @@
+# BELEGWERK_SITE=:80 serves plain HTTP (local use). Set it to your domain, e.g. rechnungen.example.de,
+# and Caddy obtains a certificate automatically.
+{$BELEGWERK_SITE}
+
+encode gzip
+request_body {
+	max_size 60MB
+}
+reverse_proxy app:8080

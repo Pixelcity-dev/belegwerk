@@ -1,0 +1,47 @@
+# Full Belegwerk instance: docker compose up -d   (copy .env.example to .env first)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: belegwerk
+      POSTGRES_USER: belegwerk
+      POSTGRES_PASSWORD: ${BELEGWERK_DATABASE_PASSWORD:?set BELEGWERK_DATABASE_PASSWORD in .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "belegwerk"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: belegwerk:0.1.0
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      BELEGWERK_DATABASE_URL: jdbc:postgresql://db:5432/belegwerk
+      BELEGWERK_DATABASE_USER: belegwerk
+      BELEGWERK_DATABASE_PASSWORD: ${BELEGWERK_DATABASE_PASSWORD}
+      BELEGWERK_MASTER_KEY: ${BELEGWERK_MASTER_KEY:?set BELEGWERK_MASTER_KEY in .env}
+      BELEGWERK_BASE_URL: ${BELEGWERK_BASE_URL:-http://localhost}
+      BELEGWERK_SOURCE_URL: ${BELEGWERK_SOURCE_URL:-}
+      BELEGWERK_PUBLIC_VALIDATOR: ${BELEGWERK_PUBLIC_VALIDATOR:-true}
+      BELEGWERK_MAX_UPLOAD_MB: ${BELEGWERK_MAX_UPLOAD_MB:-10}
+      BELEGWERK_TRUST_PROXY: "true"
+    volumes: [data:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      BELEGWERK_SITE: ${BELEGWERK_SITE:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes: { db: {}, data: {}, caddy: {} }

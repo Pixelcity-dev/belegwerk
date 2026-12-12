@@ -180,7 +180,7 @@ function ActivityCard({ data }: { data: Dash["activity"] | undefined }) {
             </ul>
             <div aria-hidden className="h-60">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+                <LineChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
                   <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                   <XAxis dataKey="day" tickFormatter={(v: string) => date(v).slice(0, 6)} tick={{ fontSize: 12, fill: "var(--text-tertiary)" }} tickLine={false} axisLine={{ stroke: "var(--border)" }} minTickGap={24} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "var(--text-tertiary)" }} tickLine={false} axisLine={false} />

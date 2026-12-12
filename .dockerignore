@@ -1,0 +1,9 @@
+.git
+.cache
+.playwright-mcp
+data
+web/node_modules
+web/dist
+server/target
+**/*.log
+.env
