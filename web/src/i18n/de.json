@@ -55,7 +55,10 @@
     "login": "Anmelden",
     "name": "Name",
     "passwordRule": "Mindestens 12 Zeichen. Eine Passphrase aus mehreren Wörtern ist sicher und gut zu merken.",
-    "toPublicValidator": "E-Rechnung ohne Anmeldung prüfen"
+    "toPublicValidator": "E-Rechnung ohne Anmeldung prüfen",
+    "code": "Bestätigungscode",
+    "codeHint": "6-stelliger Code Ihrer Authenticator-App oder ein Wiederherstellungscode.",
+    "codeNeeded": "Dieses Konto ist durch Zwei-Faktor-Authentifizierung geschützt. Geben Sie den Code ein."
   },
   "setup": {
     "title": "Belegwerk einrichten",
@@ -373,7 +376,9 @@
       "archive.exported": "Prüfer-Export erstellt",
       "mailbox.created": "Postfach angelegt",
       "mailbox.updated": "Postfach geändert",
-      "mailbox.deleted": "Postfach gelöscht"
+      "mailbox.deleted": "Postfach gelöscht",
+      "user.two_factor_enabled": "Zwei-Faktor aktiviert",
+      "user.two_factor_disabled": "Zwei-Faktor deaktiviert"
     }
   },
   "settings": {
@@ -645,6 +650,30 @@
     "sign_in_first": "Melden Sie sich zuerst mit der eingeladenen E-Mail-Adresse an.",
     "archive_tampered": "Eine archivierte Datei stimmt nicht mehr mit ihrer Prüfsumme überein. Informieren Sie sofort die Administration.",
     "not_cii": "Nur CII-Rechnungen können nach UBL umgewandelt werden.",
-    "not_einvoice": "Diese PDF enthält keine Rechnungsdaten."
+    "not_einvoice": "Diese PDF enthält keine Rechnungsdaten.",
+    "totp_required": "Bitte geben Sie den Bestätigungscode ein.",
+    "invalid_code": "Der Code ist falsch oder wurde bereits verwendet.",
+    "two_factor_active": "Zwei-Faktor-Authentifizierung ist bereits aktiv.",
+    "two_factor_inactive": "Zwei-Faktor-Authentifizierung ist nicht aktiv.",
+    "two_factor_not_started": "Starten Sie zuerst die Einrichtung."
+  },
+  "twoFactor": {
+    "title": "Zwei-Faktor-Authentifizierung",
+    "on": "Aktiv",
+    "off": "Aus",
+    "description": "Schützt Ihr Konto zusätzlich mit einem Code aus einer Authenticator-App (TOTP). Empfohlen, weil Belegwerk Steuerunterlagen enthält.",
+    "setup": "Einrichten",
+    "step1": "Tragen Sie den folgenden Schlüssel in Ihrer Authenticator-App ein (Konto manuell hinzufügen, zeitbasiert).",
+    "step2": "Geben Sie den angezeigten 6-stelligen Code ein, um die Einrichtung zu bestätigen.",
+    "openApp": "In App öffnen",
+    "code": "6-stelliger Code",
+    "confirm": "Bestätigen und aktivieren",
+    "recoveryTitle": "Wiederherstellungscodes sichern",
+    "recoveryText": "Jeder Code funktioniert einmal, falls Sie keinen Zugriff auf die App haben. Sie werden nur jetzt angezeigt.",
+    "saved": "Ich habe die Codes gesichert",
+    "disable": "Deaktivieren",
+    "disableTitle": "Zwei-Faktor-Authentifizierung deaktivieren",
+    "disableText": "Bestätigen Sie mit Ihrem Passwort und einem Code oder Wiederherstellungscode.",
+    "disabled": "Zwei-Faktor-Authentifizierung deaktiviert"
   }
 }

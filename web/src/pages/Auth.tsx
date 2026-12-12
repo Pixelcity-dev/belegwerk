@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { api, type InvoiceData, type Me, type Report, type Totals } from "../api";
+import { ApiError, api, type InvoiceData, type Me, type Report, type Totals } from "../api";
 import { Wordmark } from "../components/Shell";
 import { Alert, Button, Card, ErrorState, Field, Input, Loading, errorText } from "../components/ui";
 import { money } from "../format";
@@ -31,8 +31,11 @@ export function LoginPage() {
   const search = useSearch({ strict: false }) as { next?: string };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [needCode, setNeedCode] = useState(false);
   const login = useMutation({
-    mutationFn: () => api.post<Me>("/api/v1/auth/login", { email, password }),
+    mutationFn: () => api.post<Me>("/api/v1/auth/login", { email, password, code: needCode ? code : undefined }),
+    onError: (e) => { if (e instanceof ApiError && e.code === "totp_required") setNeedCode(true); },
     onSuccess: (me) => {
       qc.setQueryData(["me"], me);
       nav({ to: search.next && search.next.startsWith("/") && !search.next.startsWith("//") ? search.next : "/" });
@@ -47,7 +50,13 @@ export function LoginPage() {
         <form onSubmit={submit} className="flex flex-col gap-4">
           <Field label={t("auth.email")}>{(p) => <Input {...p} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
           <Field label={t("auth.password")}>{(p) => <Input {...p} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
-          {login.error && <Alert tone="bad">{errorText(t, login.error)}</Alert>}
+          {needCode && (
+            <Field label={t("auth.code")} hint={t("auth.codeHint")}>
+              {(p) => <Input {...p} autoFocus inputMode="text" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} />}
+            </Field>
+          )}
+          {login.error && !(login.error instanceof ApiError && login.error.code === "totp_required") && <Alert tone="bad">{errorText(t, login.error)}</Alert>}
+          {needCode && !login.error && <Alert>{t("auth.codeNeeded")}</Alert>}
           <Button type="submit" variant="primary" disabled={login.isPending}>{t("auth.login")}</Button>
         </form>
       </Card>

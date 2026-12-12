@@ -13,11 +13,12 @@ Last update: 2026-12-12
 | Archive (A1, A2, A3 without deletion, A4, A5, A7 partial) | done | `ArchiveTest` (tamper detection, append-only triggers), export verified by CLI |
 | Platform (P1, P4, P9, P10) | done | `ApiTest`, CLI, browser |
 | UI: dashboard, invoices, editor, inbox, validator (public too), archive, audit log, settings | done | Playwright + axe at 1440, 1024 and 390 px: no violations |
-| Design tokens, contrast, i18n de/en | done | `pnpm lint` (contrast and catalogue check) |
+| Design tokens, contrast, i18n de/en, Geist fonts | done | `pnpm lint` (contrast and catalogue check) |
+| Two-factor login (TOTP, recovery codes) | done | `TotpTest`, `ApiTest`, browser test |
 | Packaging | done | `docker compose up` from scratch, doctor ok, finalise and export inside the container |
 | Backup and restore | drill executed 2026-12-12 | `docs/OPERATIONS.md` commands run on the compose stack; integrity check ok after restore |
 
-Test count: 124 backend tests, 2 end-to-end suites (axe on 12 pages × 3 widths).
+Test count: 128 backend tests; 6 browser tests (axe on 12 pages × 3 widths, create/finalise/credit note, inbox upload/approve/reject, validator, settings, two-factor login). Run them against a running instance: `just e2e`.
 
 ## Known gaps
 
@@ -27,6 +28,7 @@ Test count: 124 backend tests, 2 end-to-end suites (axe on 12 pages × 3 widths)
 - The CLI renders PDFs slowly when started from `/` or a large directory (see `docs/OPERATIONS.md`).
 - Dates in `<input type="date">` follow the browser's locale, not the app language.
 - The rate limiter is in memory; run one app instance.
+- The login rate limit (20 per 10 minutes per IP) also applies to automated tests; the e2e suite signs in once per run.
 - No CI run yet: `.github/workflows/ci.yml` exists, but nothing has been pushed to a remote.
 - Everything listed under "Deferred" in `docs/ROADMAP.md`.
 
@@ -47,7 +49,7 @@ Test count: 124 backend tests, 2 end-to-end suites (axe on 12 pages × 3 widths)
 
 ## Next
 
-1. TOTP two-factor authentication and recovery codes.
+1. Owner-enforced two-factor for all members; QR code in the 2FA setup.
 2. API keys with scopes, then webhooks.
 3. Saved customers (parties) in the editor.
 4. Plain-language explanations for the 30 most frequent rule IDs.

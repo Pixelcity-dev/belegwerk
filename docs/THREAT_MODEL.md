@@ -21,7 +21,7 @@
 | XML upload, mail attachment | XXE, entity expansion | DOCTYPE rejected before any parser (`Detect.parse`); KoSIT uses a hardened Saxon | `CorpusTest.doctypeIsRejected...` |
 | ZIP upload | zip bomb, zip slip, file-count DoS | Every entry read with a byte bound, total and count limits; names used for display only | `InboxTest.zipBomb...`, `zipEntryNames...` |
 | PDF upload | parser bugs | PDFBox/veraPDF in-process with upload size limit. *Gap: no separate process or memory cap per file.* | |
-| Login | credential stuffing, enumeration | Argon2id (m=19 MiB, t=2), per-IP rate limit, lockout after 10 failures, constant work for unknown users, generic error | `ApiTest` |
+| Login | credential stuffing, enumeration, stolen password | Argon2id (m=19 MiB, t=2), per-IP rate limit, lockout after 10 failures (wrong codes count too), constant work for unknown users, generic error; optional TOTP with single-use time steps and recovery codes, secret encrypted with the master key | `ApiTest`, `TotpTest` (RFC 6238 vectors) |
 | Session cookie | theft, CSRF | HttpOnly, SameSite=Lax, Secure on https; `X-Belegwerk-Request` header required on unsafe methods; sessions rotated on password and role change | `ApiTest.csrfHeaderIsRequired` |
 | API, all roles | privilege escalation, cross-organisation access | Membership and permission checked per request; other organisations return 404; owner role guarded | `ApiTest.rolesAreEnforced`, `PermissionsDocTest` |
 | Public validator | abuse, data retention | 30 requests per hour per IP, size cap, in memory only, nothing logged; can be disabled | `ApiTest.publicValidatorNeedsNoLogin` |
@@ -38,5 +38,5 @@
   external anchor (for example storing the ledger head with a second party, or object lock) is not
   implemented yet.
 - Rate limits are in memory, per process.
-- No TOTP two-factor authentication yet (see `docs/ROADMAP.md`).
+- Two-factor (TOTP) is optional per user; there is no way for an owner to require it for all members yet. The setup shows the key for manual entry, without a QR code.
 - The signing key's fingerprint must be compared out of band; the export carries its own public key.

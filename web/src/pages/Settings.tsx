@@ -221,6 +221,7 @@ function ProfileSettings() {
         </div>
         <p className="text-sm text-fg-2">{t("profile.passwordNote")}</p>
       </Section>
+      <TwoFactor />
       <Card title={t("profile.sessions")} bodyClass="p-0">
         {!sessions.data ? <div className="p-4"><Loading /></div> : (
           <Table label={t("profile.sessions")}>
@@ -385,5 +386,77 @@ function MailboxSettings() {
         <Field label={t("common.typeToConfirm", { text: deleting?.name })}>{(p) => <Input {...p} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />}</Field>
       </Dialog>
     </div>
+  );
+}
+
+/** TOTP setup: start (secret), confirm with a code (recovery codes shown once), disable with password and code. */
+function TwoFactor() {
+  const { t } = useTranslation();
+  const { me } = useSession();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [recovery, setRecovery] = useState<string[] | null>(null);
+  const [disabling, setDisabling] = useState(false);
+  const [pw, setPw] = useState("");
+  const refresh = () => qc.invalidateQueries({ queryKey: ["me"] });
+  const start = useMutation({ mutationFn: () => api.post<{ secret: string; uri: string }>("/api/v1/me/2fa/start"), onSuccess: setSetup });
+  const enable = useMutation({
+    mutationFn: () => api.post<{ recoveryCodes: string[] }>("/api/v1/me/2fa/enable", { code }),
+    onSuccess: (r) => { setRecovery(r.recoveryCodes); setSetup(null); setCode(""); refresh(); },
+  });
+  const disable = useMutation({
+    mutationFn: () => api.post("/api/v1/me/2fa/disable", { password: pw, code }),
+    onSuccess: () => { setDisabling(false); setPw(""); setCode(""); refresh(); toast("ok", t("twoFactor.disabled")); },
+  });
+  return (
+    <Card title={t("twoFactor.title")} actions={<StatusChip status={me.twoFactor ? "ok" : "unknown"} label={me.twoFactor ? t("twoFactor.on") : t("twoFactor.off")} />}>
+      <p className="mb-4 text-base text-fg-2">{t("twoFactor.description")}</p>
+      {recovery && (
+        <Alert tone="warn" title={t("twoFactor.recoveryTitle")}>
+          <p className="mb-2">{t("twoFactor.recoveryText")}</p>
+          <ul className="grid grid-cols-2 gap-1 sm:grid-cols-4">{recovery.map((c) => <li key={c}><Mono>{c}</Mono></li>)}</ul>
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" onClick={() => { navigator.clipboard?.writeText(recovery.join("\n")); toast("ok", t("common.copied")); }}><Copy aria-hidden size={14} />{t("common.copy")}</Button>
+            <Button size="sm" variant="primary" onClick={() => setRecovery(null)}>{t("twoFactor.saved")}</Button>
+          </div>
+        </Alert>
+      )}
+      {!me.twoFactor && !setup && !recovery && (
+        <>
+          {start.error && <div className="mb-3"><Alert tone="bad">{errorText(t, start.error)}</Alert></div>}
+          <Button variant="primary" onClick={() => start.mutate()} disabled={start.isPending}>{t("twoFactor.setup")}</Button>
+        </>
+      )}
+      {setup && (
+        <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); enable.mutate(); }}>
+          <ol className="list-decimal pl-5 text-base text-fg-2">
+            <li>{t("twoFactor.step1")}</li>
+            <li>{t("twoFactor.step2")}</li>
+          </ol>
+          <div className="flex flex-wrap items-center gap-2">
+            <Mono className="rounded-ctl border border-line bg-subtle px-2 py-1 break-all">{setup.secret}</Mono>
+            <Button size="sm" onClick={() => { navigator.clipboard?.writeText(setup.secret); toast("ok", t("common.copied")); }}><Copy aria-hidden size={14} />{t("common.copy")}</Button>
+            <a href={setup.uri} className="text-sm text-accent hover:underline">{t("twoFactor.openApp")}</a>
+          </div>
+          <Field label={t("twoFactor.code")} className="max-w-xs">{(p) => <Input {...p} inputMode="numeric" autoComplete="one-time-code" maxLength={7} required value={code} onChange={(e) => setCode(e.target.value)} />}</Field>
+          {enable.error && <Alert tone="bad">{errorText(t, enable.error)}</Alert>}
+          <div className="flex gap-2"><Button type="submit" variant="primary" disabled={enable.isPending}>{t("twoFactor.confirm")}</Button><Button onClick={() => { setSetup(null); setCode(""); }}>{t("common.cancel")}</Button></div>
+        </form>
+      )}
+      {me.twoFactor && !recovery && (
+        <Button variant="danger" onClick={() => setDisabling(true)}>{t("twoFactor.disable")}</Button>
+      )}
+      <Dialog open={disabling} onClose={() => setDisabling(false)} title={t("twoFactor.disableTitle")}
+        footer={<><Button onClick={() => setDisabling(false)}>{t("common.cancel")}</Button><Button variant="danger" disabled={!pw || !code || disable.isPending} onClick={() => disable.mutate()}>{t("twoFactor.disable")}</Button></>}>
+        <div className="flex flex-col gap-3">
+          <p className="text-base text-fg-2">{t("twoFactor.disableText")}</p>
+          <Field label={t("profile.currentPassword")}>{(p) => <Input {...p} type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />}</Field>
+          <Field label={t("auth.code")} hint={t("auth.codeHint")}>{(p) => <Input {...p} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />}</Field>
+          {disable.error && <Alert tone="bad">{errorText(t, disable.error)}</Alert>}
+        </div>
+      </Dialog>
+    </Card>
   );
 }

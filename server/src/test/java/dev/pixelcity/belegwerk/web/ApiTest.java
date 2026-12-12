@@ -270,4 +270,38 @@ class ApiTest {
   void auditChainIsIntact() {
     assertEquals(List.of(), TestDb.db().tx(Audit::verify));
   }
+  @Test @Order(13)
+  void twoFactorLoginWithReplayProtectionAndRecoveryCodes() throws Exception {
+    var u = new Client();
+    assertEquals(200, u.send("POST", "/api/v1/auth/login", Map.of("email", "max@beispiel.invalid", "password", "noch-ein-langes-passwort")).status());
+    String secret = u.send("POST", "/api/v1/me/2fa/start", null).json().get("secret").asText();
+    byte[] key = dev.pixelcity.belegwerk.auth.Totp.decode(secret);
+    long now = java.time.Instant.now().getEpochSecond() / 30;
+    assertEquals("invalid_code", u.send("POST", "/api/v1/me/2fa/enable", Map.of("code", "000000")).json().get("code").asText());
+    var enabled = u.send("POST", "/api/v1/me/2fa/enable", Map.of("code", dev.pixelcity.belegwerk.auth.Totp.code(key, now)));
+    assertEquals(200, enabled.status(), () -> enabled.json().toString());
+    String recovery = enabled.json().get("recoveryCodes").get(0).asText();
+    assertEquals(8, enabled.json().get("recoveryCodes").size());
+
+    var login = Map.of("email", "max@beispiel.invalid", "password", "noch-ein-langes-passwort");
+    assertEquals("totp_required", new Client().send("POST", "/api/v1/auth/login", login).json().get("code").asText());
+    var withWrong = new java.util.HashMap<String, Object>(login);
+    withWrong.put("code", "123456");
+    assertEquals("invalid_code", new Client().send("POST", "/api/v1/auth/login", withWrong).json().get("code").asText());
+    var good = new java.util.HashMap<String, Object>(login);
+    good.put("code", dev.pixelcity.belegwerk.auth.Totp.code(key, now + 1)); // next step: allowed drift, newer than the one used to enable
+    assertEquals(200, new Client().send("POST", "/api/v1/auth/login", good).status());
+    assertEquals("invalid_code", new Client().send("POST", "/api/v1/auth/login", good).json().get("code").asText(), "a code works only once");
+    var rec = new java.util.HashMap<String, Object>(login);
+    rec.put("code", recovery);
+    assertEquals(200, new Client().send("POST", "/api/v1/auth/login", rec).status());
+    assertEquals("invalid_code", new Client().send("POST", "/api/v1/auth/login", rec).json().get("code").asText(), "a recovery code works only once");
+
+    var off = new java.util.HashMap<String, Object>();
+    off.put("password", "noch-ein-langes-passwort");
+    off.put("code", enabled.json().get("recoveryCodes").get(1).asText()); // a recovery code also authorises turning 2FA off
+    assertEquals(204, u.send("POST", "/api/v1/me/2fa/disable", off).status());
+    assertEquals(200, new Client().send("POST", "/api/v1/auth/login", login).status());
+  }
+
 }

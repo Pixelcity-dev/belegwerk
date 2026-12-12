@@ -10,6 +10,7 @@ import dev.pixelcity.belegwerk.archive.AuditExport;
 import dev.pixelcity.belegwerk.audit.Audit;
 import dev.pixelcity.belegwerk.auth.Auth;
 import dev.pixelcity.belegwerk.auth.Crypto;
+import dev.pixelcity.belegwerk.auth.Totp;
 import dev.pixelcity.belegwerk.db.Db;
 import dev.pixelcity.belegwerk.engine.Detect;
 import dev.pixelcity.belegwerk.engine.Generator;
@@ -120,6 +121,9 @@ public final class Api {
       get("me", ctx -> ctx.json(me(user(ctx))));
       patch("me", this::updateMe);
       post("me/password", this::changePassword);
+      post("me/2fa/start", this::twoFactorStart);
+      post("me/2fa/enable", this::twoFactorEnable);
+      post("me/2fa/disable", this::twoFactorDisable);
       get("me/sessions", ctx -> ctx.json(db.query("select id, ip, user_agent, created_at, expires_at, id = ? as current from sessions "
           + "where user_id = ? and expires_at > now() order by created_at desc", Auth.sessionId(ctx.cookie(COOKIE)), user(ctx).id())));
       delete("me/sessions/{sid}", ctx -> {
@@ -322,7 +326,7 @@ public final class Api {
     if (!loginLimit.allow("login:" + ip(ctx))) throw new Problem(429, "rate_limited", "Too many attempts; try again later");
     JsonNode b = json(ctx);
     String email = b.path("email").asText("").strip().toLowerCase(), pw = b.path("password").asText("");
-    var u = db.one("select id, password_hash, locked_until from users where email = ?", email);
+    var u = db.one("select id, password_hash, locked_until, totp_enabled, totp_secret_enc, totp_last_step from users where email = ?", email);
     if (u == null) {
       Crypto.burnPasswordCheck(pw);
       throw new Problem(401, "invalid_credentials", "Email or password is wrong");
@@ -332,9 +336,16 @@ public final class Api {
       throw new Problem(401, "invalid_credentials", "Email or password is wrong");
     }
     if (!Crypto.checkPassword(pw, (String) u.get("passwordHash"))) {
-      db.update("update users set failed_logins = failed_logins + 1, locked_until = case when failed_logins + 1 >= ? then now() + make_interval(mins => ?) end where id = ?",
-          Auth.MAX_FAILED_LOGINS, (int) Auth.LOCKOUT.toMinutes(), uid);
+      registerFailure(uid);
       throw new Problem(401, "invalid_credentials", "Email or password is wrong");
+    }
+    if ((Boolean) u.get("totpEnabled")) {
+      String code = b.path("code").asText("").strip();
+      if (code.isEmpty()) throw new Problem(401, "totp_required", "A verification code is required");
+      if (!secondFactor(uid, u, code)) {
+        registerFailure(uid); // wrong codes count toward the lockout like wrong passwords
+        throw new Problem(401, "invalid_code", "The verification code is wrong or was already used");
+      }
     }
     String token = db.tx(c -> {
       Db.update(c, "update users set failed_logins = 0, locked_until = null where id = ?", uid);
@@ -343,6 +354,80 @@ public final class Api {
     });
     setCookie(ctx, token);
     ctx.json(me(Auth.userForToken(db, token)));
+  }
+
+  private void registerFailure(UUID uid) {
+    db.update("update users set failed_logins = failed_logins + 1, locked_until = case when failed_logins + 1 >= ? then now() + make_interval(mins => ?) end where id = ?",
+        Auth.MAX_FAILED_LOGINS, (int) Auth.LOCKOUT.toMinutes(), uid);
+  }
+
+  /** A 6-digit TOTP (each time step usable once) or a single-use recovery code. u needs totpSecretEnc and totpLastStep. */
+  private boolean secondFactor(UUID uid, Map<String, Object> u, String code) {
+    String compact = code.replaceAll("\\s", "");
+    if (compact.matches("\\d{6}")) {
+      long step = Totp.verify(Crypto.decrypt(cfg.masterKey(), (byte[]) u.get("totpSecretEnc")), compact, Instant.now());
+      return step > 0 && db.update("update users set totp_last_step = ? where id = ? and totp_last_step < ?", step, uid, step) == 1;
+    }
+    String hash = Hashes.sha256(compact.replace("-", "").toLowerCase());
+    return db.tx(c -> {
+      var row = Db.one(c, "select recovery_codes from users where id = ? for update", uid);
+      var left = new ArrayList<String>();
+      boolean found = false;
+      for (JsonNode n : (JsonNode) row.get("recoveryCodes")) {
+        if (!found && n.asText().equals(hash)) found = true;
+        else left.add(n.asText());
+      }
+      if (found) Db.update(c, "update users set recovery_codes = ? where id = ?", Db.jsonb(left), uid);
+      return found;
+    });
+  }
+
+  private void twoFactorStart(Context ctx) {
+    var u = user(ctx);
+    requireMasterKey();
+    String secret = Totp.newSecret();
+    int n = db.update("update users set totp_secret_enc = ?, totp_last_step = 0, updated_at = now() where id = ? and not totp_enabled",
+        Crypto.encrypt(cfg.masterKey(), secret), u.id());
+    if (n == 0) throw new Problem(409, "two_factor_active", "Two-factor authentication is already on");
+    ctx.json(Map.of("secret", secret, "uri", Totp.uri("Belegwerk", u.email(), secret)));
+  }
+
+  private void twoFactorEnable(Context ctx) {
+    var u = user(ctx);
+    String code = field(ctx, "code").replaceAll("\\s", "");
+    var row = db.one("select totp_secret_enc, totp_enabled from users where id = ?", u.id());
+    if ((Boolean) row.get("totpEnabled")) throw new Problem(409, "two_factor_active", "Two-factor authentication is already on");
+    if (row.get("totpSecretEnc") == null) throw new Problem(409, "two_factor_not_started", "Start the setup first");
+    long step = Totp.verify(Crypto.decrypt(cfg.masterKey(), (byte[]) row.get("totpSecretEnc")), code, Instant.now());
+    if (step < 0) throw new Problem(400, "invalid_code", "The verification code is wrong or was already used");
+    var codes = new ArrayList<String>();
+    var hashes = new ArrayList<String>();
+    for (int i = 0; i < 8; i++) {
+      String c = Crypto.token().replaceAll("[^A-Za-z0-9]", "").toLowerCase().substring(0, 10);
+      codes.add(c.substring(0, 5) + "-" + c.substring(5));
+      hashes.add(Hashes.sha256(c));
+    }
+    db.tx(c -> {
+      Db.update(c, "update users set totp_enabled = true, totp_last_step = ?, recovery_codes = ?, updated_at = now() where id = ?", step, Db.jsonb(hashes), u.id());
+      Audit.log(c, null, u.id(), u.label(), "user.two_factor_enabled", u.id().toString(), Map.of(), ip(ctx));
+      return null;
+    });
+    ctx.json(Map.of("recoveryCodes", codes));
+  }
+
+  private void twoFactorDisable(Context ctx) {
+    var u = user(ctx);
+    JsonNode b = json(ctx);
+    var row = db.one("select password_hash, totp_enabled, totp_secret_enc, totp_last_step from users where id = ?", u.id());
+    if (!(Boolean) row.get("totpEnabled")) throw new Problem(409, "two_factor_inactive", "Two-factor authentication is off");
+    if (!Crypto.checkPassword(b.path("password").asText(""), (String) row.get("passwordHash"))) throw new Problem(400, "wrong_password", "Current password is wrong");
+    if (!secondFactor(u.id(), row, b.path("code").asText("").strip())) throw new Problem(400, "invalid_code", "The verification code is wrong or was already used");
+    db.tx(c -> {
+      Db.update(c, "update users set totp_enabled = false, totp_secret_enc = null, recovery_codes = '[]', updated_at = now() where id = ?", u.id());
+      Audit.log(c, null, u.id(), u.label(), "user.two_factor_disabled", u.id().toString(), Map.of(), ip(ctx));
+      return null;
+    });
+    ctx.status(204);
   }
 
   private void logout(Context ctx) {
@@ -359,6 +444,7 @@ public final class Api {
     m.put("name", u.name());
     m.put("language", u.language());
     m.put("operator", u.operator());
+    m.put("twoFactor", db.one("select totp_enabled from users where id = ?", u.id()).get("totpEnabled"));
     m.put("orgs", db.query("select o.id, o.name, m.role from memberships m join organizations o on o.id = m.org_id where m.user_id = ? order by o.name", u.id()));
     m.put("permissions", Auth.PERMISSIONS);
     return m;

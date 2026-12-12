@@ -1,9 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const email = process.env.BELEGWERK_EMAIL ?? "erika@beispiel.invalid";
-const password = process.env.BELEGWERK_PASSWORD ?? "korrekt-pferd-batterie";
-
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .exclude("iframe") // the readable invoice view is the official KoSIT stylesheet's markup
@@ -11,6 +8,8 @@ async function axe(page: Page) {
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
+test.describe("signed out", () => {
+test.use({ storageState: { cookies: [], origins: [] } });
 test("public pages are accessible", async ({ page }) => {
   for (const path of ["/login", "/pruefen"]) {
     await page.goto(path);
@@ -19,11 +18,10 @@ test("public pages are accessible", async ({ page }) => {
   }
 });
 
+});
+
 test("signed-in pages are accessible at three widths", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByLabel("E-Mail-Adresse").fill(email);
-  await page.getByLabel("Passwort").fill(password);
-  await page.getByRole("button", { name: "Anmelden" }).click();
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });

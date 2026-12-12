@@ -61,7 +61,7 @@ entry contains the hash of the previous one, so any change would break the chain
 
 | Section | Content |
 | --- | --- |
-| Profile | Name, language, reduce motion, password, active sessions |
+| Profile | Name, language, reduce motion, password, two-factor authentication (authenticator app, 8 recovery codes shown once), active sessions |
 | Company | Seller details, IBAN (check digits are verified) |
 | Invoices and validation | Payment terms, number sequence (`{YYYY}`, `{YY}`, `{NNNN}`), XML syntax (CII or UBL), warnings as errors, four-eyes principle |
 | Members | Change roles, remove, invite by link (valid for 7 days) |

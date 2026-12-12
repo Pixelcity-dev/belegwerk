@@ -16,8 +16,9 @@ not available yet (see `docs/ROADMAP.md`).
 | --- | --- | --- |
 | `GET /api/health` | none | Status, version, validator configuration, database |
 | `GET /setup`, `POST /setup` | none (once) | First-run: owner, organisation |
-| `POST /auth/login`, `POST /auth/logout` | none | |
+| `POST /auth/login`, `POST /auth/logout` | none | Login body `{"email","password","code"?}`; with 2FA on, a missing code gives 401 `totp_required` |
 | `GET /me`, `PATCH /me`, `POST /me/password` | signed in | Profile, language, password |
+| `POST /me/2fa/start`, `/enable`, `/disable` | signed in | TOTP: start returns the key; enable takes `{"code"}` and returns 8 recovery codes once; disable takes `{"password","code"}` (code or recovery code) |
 | `GET /me/sessions`, `DELETE /me/sessions/{id}` | signed in | Active sessions |
 | `GET /invitations/{token}`, `POST /invitations/{token}/accept` | token | Join an organisation |
 | `POST /public/validate` | none, rate-limited | Validate one file, nothing stored |

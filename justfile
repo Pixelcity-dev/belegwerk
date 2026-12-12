@@ -13,6 +13,7 @@ check-web:
     cd web && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm build
 
 # accessibility checks against a running instance
+# needs a running instance and an account; defaults match the README setup
 e2e url="http://localhost":
     cd web && BELEGWERK_URL={{url}} pnpm exec playwright test
 

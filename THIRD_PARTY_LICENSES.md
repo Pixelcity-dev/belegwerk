@@ -34,7 +34,7 @@ All are compatible with AGPL-3.0-only. Versions are pinned in `server/pom.xml`,
 | Recharts | MIT |
 | lucide-react | ISC |
 | Tailwind CSS | MIT |
-| Inter, JetBrains Mono (via Fontsource) | OFL-1.1 |
+| Geist, Geist Mono (Vercel, self-hosted) | OFL-1.1 |
 
 ## Test only (not distributed)
 

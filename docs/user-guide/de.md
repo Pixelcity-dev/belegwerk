@@ -65,7 +65,7 @@ festgehalten. Jeder Eintrag enthält den Hash des vorherigen; Änderungen würde
 
 | Bereich | Inhalt |
 | --- | --- |
-| Profil | Name, Sprache, Bewegung reduzieren, Passwort, aktive Sitzungen |
+| Profil | Name, Sprache, Bewegung reduzieren, Passwort, Zwei-Faktor-Authentifizierung (Authenticator-App, 8 Wiederherstellungscodes, die nur einmal angezeigt werden), aktive Sitzungen |
 | Unternehmen | Rechnungsstellerdaten, IBAN (Prüfziffer wird kontrolliert) |
 | Rechnungen und Prüfung | Zahlungsziel und -bedingungen, Nummernkreis (`{YYYY}`, `{YY}`, `{NNNN}`), XML-Syntax (CII oder UBL), Warnungen als Fehler, Vier-Augen-Prinzip |
 | Mitglieder | Rollen ändern, entfernen, per Link einladen (7 Tage gültig) |

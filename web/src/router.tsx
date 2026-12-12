@@ -1,19 +1,25 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, useMe, useSetup } from "./api";
 import { Shell } from "./components/Shell";
 import { Loading } from "./components/ui";
 import { SessionProvider } from "./session";
-import { ArchivePage } from "./pages/Archive";
-import { AuditPage } from "./pages/Audit";
-import { Dashboard } from "./pages/Dashboard";
-import { InboxDetail, InboxList } from "./pages/Inbox";
-import { InvitePage, LoginPage, SetupPage } from "./pages/Auth";
-import { InvoiceEditor } from "./pages/Editor";
-import { OutgoingDetail, OutgoingList } from "./pages/Outgoing";
-import { SettingsPage } from "./pages/Settings";
-import { PublicValidate, ValidatePage } from "./pages/Validate";
+
+const ArchivePage = lazy(() => import("./pages/Archive").then((m) => ({ default: m.ArchivePage })));
+const AuditPage = lazy(() => import("./pages/Audit").then((m) => ({ default: m.AuditPage })));
+const Dashboard = lazy(() => import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })));
+const InboxDetail = lazy(() => import("./pages/Inbox").then((m) => ({ default: m.InboxDetail })));
+const InboxList = lazy(() => import("./pages/Inbox").then((m) => ({ default: m.InboxList })));
+const InvitePage = lazy(() => import("./pages/Auth").then((m) => ({ default: m.InvitePage })));
+const LoginPage = lazy(() => import("./pages/Auth").then((m) => ({ default: m.LoginPage })));
+const SetupPage = lazy(() => import("./pages/Auth").then((m) => ({ default: m.SetupPage })));
+const InvoiceEditor = lazy(() => import("./pages/Editor").then((m) => ({ default: m.InvoiceEditor })));
+const OutgoingDetail = lazy(() => import("./pages/Outgoing").then((m) => ({ default: m.OutgoingDetail })));
+const OutgoingList = lazy(() => import("./pages/Outgoing").then((m) => ({ default: m.OutgoingList })));
+const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
+const PublicValidate = lazy(() => import("./pages/Validate").then((m) => ({ default: m.PublicValidate })));
+const ValidatePage = lazy(() => import("./pages/Validate").then((m) => ({ default: m.ValidatePage })));
 
 /** Loads the session; redirects to setup or login when needed. */
 function Authed({ children }: { children: ReactNode }) {
@@ -30,7 +36,7 @@ function Authed({ children }: { children: ReactNode }) {
   const choose = (id: string) => { localStorage.setItem("bw.org", id); setOrgId(id); };
   return (
     <SessionProvider me={me.data} orgId={orgId} setOrg={choose}>
-      <Shell sourceUrl={setup.data?.sourceUrl}>{children}</Shell>
+      <Shell sourceUrl={setup.data?.sourceUrl}><Suspense fallback={<Loading rows={5} />}>{children}</Suspense></Shell>
     </SessionProvider>
   );
 }
@@ -42,7 +48,9 @@ function ValidateGate() {
   return <PublicValidate />;
 }
 
-const root = createRootRoute({ component: Outlet });
+const root = createRootRoute({
+  component: () => <Suspense fallback={<div className="p-8"><Loading rows={4} /></div>}><Outlet /></Suspense>,
+});
 const app = createRoute({ getParentRoute: () => root, id: "app", component: () => <Authed><Outlet /></Authed> });
 const page = (path: string, component: () => ReactNode) => createRoute({ getParentRoute: () => app, path, component });
 

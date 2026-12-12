@@ -43,7 +43,7 @@ export type Permission = "read" | "validate" | "invoices.write" | "inbox.write" 
   | "members.manage" | "archive.export" | "audit.read";
 
 export interface Me {
-  id: string; email: string; name: string; language: "de" | "en"; operator: boolean;
+  id: string; email: string; name: string; language: "de" | "en"; operator: boolean; twoFactor: boolean;
   orgs: { id: string; name: string; role: Role }[];
   permissions: Record<Permission, Role[]>;
 }

@@ -22,7 +22,7 @@ Built when a user needs it. Brief IDs in brackets.
 | Item | Reason |
 | --- | --- |
 | Rust services, crates layout (2.1) | ADR 0001 |
-| TOTP 2FA, recovery codes, passkeys | Next after 0.1; sessions and Argon2id ship now |
+| Passkeys | TOTP two-factor with recovery codes shipped; passkeys after real demand |
 | API keys with scopes (P2), webhooks (P3) | No integrator yet; session API works for the UI |
 | TypeScript and Python SDKs (P5), MCP server (P6) | Generate from `openapi.yaml` when needed |
 | Plain-language explanations per rule (V2) | Needs reviewed texts for 200+ rules; official rule text is shown |

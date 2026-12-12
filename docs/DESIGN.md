@@ -7,7 +7,7 @@ for text and 3:1 for control borders and chart marks.
 
 ## Identity
 
-- Wordmark: "Belegwerk" in Inter 600. Mark: a document with a folded corner and a check
+- Wordmark: "Belegwerk" in Geist 600. Mark: a document with a folded corner and a check
   (`web/public/mark.svg`), original work.
 - Footer: "Belegwerk by Pixelcity", version, and the AGPL source link.
 

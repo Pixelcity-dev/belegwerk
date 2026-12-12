@@ -68,7 +68,7 @@ Requirements: Java 25, Node 22 or newer with pnpm, and Docker (for tests and Pos
 
 ```sh
 scripts/fetch-kosit.sh                 # official KoSIT config and test suite, checksum-pinned
-cd server && ./mvnw test               # 124 tests: official corpus, round trips, API, IMAP, archive
+cd server && ./mvnw test               # 128 tests: official corpus, round trips, API, IMAP, archive
 cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm build
 cd web && pnpm exec playwright test    # axe checks against a running instance (BELEGWERK_URL)
 ```

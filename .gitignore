@@ -8,3 +8,4 @@ data/
 .env
 *.log
 .playwright-mcp/
+web/e2e/.auth.json
