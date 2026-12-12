@@ -1,0 +1,52 @@
+# Progress
+
+Last update: 2026-12-12
+
+## Done (release 0.1)
+
+| Area | State | Verified by |
+| --- | --- | --- |
+| Validation (V1, V2, V3, V4, V6, V7, V8 warnings-as-errors) | done | `CorpusTest`: all 86 official KoSIT XRechnung 3.0.2 instances accepted; broken, XXE, MINIMUM, plain PDF and text cases rejected correctly |
+| Creation (C1, C2, C3, C4, C5) | done | `RoundTripTest`: XRechnung CII and UBL, credit note and ZUGFeRD PDF/A-3 pass KoSIT and veraPDF; exact totals; `ApiTest`: gap-free numbers with 6 parallel finalisations |
+| Read and convert (R1, R2 CII→UBL, R4) | done | `ApiTest`, browser |
+| Receive (I1, I2, I3, I4, I5, I6, I8) | done | `InboxTest` (GreenMail IMAP), `ApiTest` (dedup, four-eyes with two users) |
+| Archive (A1, A2, A3 without deletion, A4, A5, A7 partial) | done | `ArchiveTest` (tamper detection, append-only triggers), export verified by CLI |
+| Platform (P1, P4, P9, P10) | done | `ApiTest`, CLI, browser |
+| UI: dashboard, invoices, editor, inbox, validator (public too), archive, audit log, settings | done | Playwright + axe at 1440, 1024 and 390 px: no violations |
+| Design tokens, contrast, i18n de/en | done | `pnpm lint` (contrast and catalogue check) |
+| Packaging | done | `docker compose up` from scratch, doctor ok, finalise and export inside the container |
+
+Test count: 124 backend tests, 2 end-to-end suites (axe on 12 pages × 3 widths).
+
+## Known gaps
+
+- PDF parsing runs in the main process; there is no memory cap per file.
+- Validation issues show the official rule text (mostly English for EN 16931, German for the
+  XRechnung rules), without a hand-written plain-language explanation.
+- The CLI renders PDFs slowly when started from `/` or a large directory (see `docs/OPERATIONS.md`).
+- Dates in `<input type="date">` follow the browser's locale, not the app language.
+- The rate limiter is in memory; run one app instance.
+- No CI run yet: `.github/workflows/ci.yml` exists, but nothing has been pushed to a remote.
+- Everything listed under "Deferred" in `docs/ROADMAP.md`.
+
+## Decisions needing the user
+
+1. **Security contact.** `SECURITY.md` needs a reporting address. I did not put your personal
+   address into a public file.
+2. **Contributor License Agreement.** The brief asks for a CLA so that an OEM licence can be offered
+   later. A CLA is a legal document; have it written or reviewed by a lawyer. Until then, CONTRIBUTING.md
+   says that external contributions are not accepted.
+3. **DATEV export.** Please confirm the target format (EXTF booking batch version, account length,
+   required columns) before it is built.
+4. **Legal dates.** `docs/COMPLIANCE.md` lists the dates and versions marked "to verify" against
+   BMF, KoSIT and FeRD before the first public release.
+5. **Commit signing.** These local commits are unsigned because the GPG pinentry timed out. Re-sign
+   them before pushing if your workflow requires it, e.g.
+   `git rebase --exec 'git commit --amend --no-edit -S' --root`.
+
+## Next
+
+1. TOTP two-factor authentication and recovery codes.
+2. API keys with scopes, then webhooks.
+3. Saved customers (parties) in the editor.
+4. Plain-language explanations for the 30 most frequent rule IDs.

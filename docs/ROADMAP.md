@@ -46,4 +46,4 @@ Built when a user needs it. Brief IDs in brackets.
 
 ## Known gaps in 0.1
 
-Kept current in `docs/PROGRESS.md`.
+Kept current in `docs/PROGRESS.md`, together with the decisions that need the user.
