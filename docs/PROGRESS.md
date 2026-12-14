@@ -37,20 +37,20 @@ Test count: 132 backend tests; 8 browser tests (axe on 12 pages × 3 widths, cre
 
 ## Decisions needing the user
 
-0. **Community limits.** I proposed 3 members, 50 invoices per month, 1 mailbox, 1 organisation (`Edition.COMMUNITY`). Confirm or change the numbers before the first public release. Also have a lawyer review `docs/EDITIONS.md` and the CLA.
+### Decided (2026-12-14)
 
-1. **Security contact.** `SECURITY.md` needs a reporting address. I did not put your personal
-   address into a public file.
-2. **Contributor License Agreement.** The brief asks for a CLA so that an OEM licence can be offered
-   later. A CLA is a legal document; have it written or reviewed by a lawyer. Until then, CONTRIBUTING.md
-   says that external contributions are not accepted.
-3. **DATEV export.** Please confirm the target format (EXTF booking batch version, account length,
-   required columns) before it is built.
-4. **Legal dates.** `docs/COMPLIANCE.md` lists the dates and versions marked "to verify" against
-   BMF, KoSIT and FeRD before the first public release.
-5. **Commit signing.** These local commits are unsigned because the GPG pinentry timed out. Re-sign
-   them before pushing if your workflow requires it, e.g.
-   `git rebase --exec 'git commit --amend --no-edit -S' --root`.
+- **Closed beta, companies only.** The first beta is limited to companies. Nothing is published for private users yet.
+- **Community limits confirmed:** 3 members, 50 invoices per month, 1 mailbox, 1 organisation (`Edition.COMMUNITY`). Have a lawyer review `docs/EDITIONS.md` before the first public release.
+- **Security contact:** service@pixelcity.dev (written into `SECURITY.md`).
+- **Legal dates, first pass:** `docs/COMPLIANCE.md` was checked on 2026-12-14 against trade and association sources. The ZUGFeRD version was corrected to 2.5.2 / Factur-X 1.09.2. The 2027 issuing date is still open: the ZDH asks to move it to 1 January 2028, and that is not decided. Re-check against the BMF and the law text before release.
+
+### Open
+
+1. **Contract / data processing agreement (AVV).** Not decided yet.
+2. **Contributor License Agreement.** The brief asks for a CLA so that an OEM licence can be offered later. A CLA is a legal document; have a lawyer write or review it. Until then, CONTRIBUTING.md says that external contributions are not accepted.
+3. **DATEV export.** Please confirm the target format (EXTF booking batch version, account length, required columns) before it is built.
+4. **XRechnung 4.0.** Not yet checked against KoSIT. Not supported yet.
+5. **Commit signing.** These local commits are unsigned because the GPG pinentry timed out. Re-sign them before pushing if your workflow requires it, e.g. `git rebase --exec 'git commit --amend --no-edit -S' --root`.
 
 ## Server mail (C8)
 
