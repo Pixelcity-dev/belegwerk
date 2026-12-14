@@ -29,8 +29,12 @@ class CreditNoteRegressionTest {
   static void setUp() throws Exception {
     var db = TestDb.db();
     org = TestDb.newOrg();
-    db.update("update organizations set name = ?, street = ?, zip = ?, city = ?, country = ?, vat_id = ?, email = ? where id = ?",
-        "Verkäufer GmbH", "Hauptstraße 1", "10115", "Berlin", "DE", "DE123456789", "rechnung@verkaeufer.invalid", org);
+    // Same seller data as ApiTest: XRechnung needs a seller contact and payment details to validate.
+    db.update("update organizations set name = ?, street = ?, zip = ?, city = ?, country = ?, vat_id = ?, email = ?, "
+            + "contact_name = ?, contact_phone = ?, contact_email = ?, iban = ?, bic = ?, payment_terms = ? where id = ?",
+        "Verkäufer GmbH", "Musterstraße 1", "10115", "Berlin", "DE", "DE123456789", "rechnung@verkaeufer.invalid",
+        "Erika Mustermann", "+49 30 1234567", "erika@beispiel.invalid", "DE02120300000000202051", "BYLADEM1001",
+        "Zahlbar innerhalb von 30 Tagen.", org);
     UUID uid = Db.uuid7();
     db.update("insert into users (id, email, name, password_hash, language) values (?,?,?,?, 'de')",
         uid, "cn-" + uid + "@beispiel.invalid", "Tester", "x");
