@@ -3,9 +3,9 @@
 > **Beta.** Belegwerk is in beta. Features and the interface may still change. Back up your data
 > regularly and read [docs/OPERATIONS.md](docs/OPERATIONS.md) before you run it for real invoices.
 
-**Belegwerk by Pixelcity** is an open-source engine for German and EU e-invoices. It validates,
-creates, receives and archives XRechnung and ZUGFeRD invoices, and runs on your own server with one
-command.
+**Belegwerk by Pixelcity** is an open-source engine for German and EU electronic invoices
+(*E-Rechnung*). It validates, creates, receives and archives XRechnung and ZUGFeRD invoices. It is
+self-hosted and deploys as a single Docker Compose stack.
 
 - **Validate** XRechnung (UBL, CII) and ZUGFeRD / Factur-X with the official KoSIT validator. Reports
   show the official rule IDs. A public validator page works without an account.
@@ -26,7 +26,7 @@ advice. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 
 ## Screenshots
 
-Demo data from the end-to-end tests (fictional company and customer, `.invalid` addresses).
+Screenshots of a demo instance (fictional company and customer, `.invalid` addresses).
 
 ![Dashboard with validation status and activity](docs/screenshots/dashboard.png)
 
