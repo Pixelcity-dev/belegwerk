@@ -21,6 +21,18 @@ no trackers, no CDNs and no telemetry.
 Belegwerk is designed to support GoBD-conformant archiving. It is not certified and gives no tax
 advice. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 
+## Screenshots
+
+Demo data from the end-to-end tests (fictional company and customer, `.invalid` addresses).
+
+![Dashboard with validation status and activity](docs/screenshots/dashboard.png)
+
+![Outgoing invoice with XRechnung, ZUGFeRD and readable view](docs/screenshots/invoice.png)
+
+![Archive with integrity status, hash chain and export](docs/screenshots/archive.png)
+
+![Administration with the SMTP mail settings](docs/screenshots/administration.png)
+
 ## Quickstart (Docker)
 
 Requirements: Docker with Compose v2. Ports 80 and 443 must be free.
