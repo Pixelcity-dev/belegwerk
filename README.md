@@ -1,5 +1,8 @@
 # Belegwerk
 
+> **Beta.** Belegwerk is in beta. Features and the interface may still change. Back up your data
+> regularly and read [docs/OPERATIONS.md](docs/OPERATIONS.md) before you run it for real invoices.
+
 **Belegwerk by Pixelcity** is an open-source engine for German and EU e-invoices. It validates,
 creates, receives and archives XRechnung and ZUGFeRD invoices, and runs on your own server with one
 command.
