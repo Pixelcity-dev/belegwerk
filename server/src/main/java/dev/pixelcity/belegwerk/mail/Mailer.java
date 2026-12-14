@@ -71,8 +71,12 @@ public final class Mailer {
     p.put("mail.smtp.connectiontimeout", "15000");
     p.put("mail.smtp.timeout", "20000");
     p.put("mail.smtp.writetimeout", "20000");
-    if ("starttls".equals(enc)) p.put("mail.smtp.starttls.enable", "true");
+    if ("starttls".equals(enc)) {
+      p.put("mail.smtp.starttls.enable", "true");
+      p.put("mail.smtp.starttls.required", "true");
+    }
     if ("tls".equals(enc)) p.put("mail.smtp.ssl.enable", "true");
+    if ("starttls".equals(enc) || "tls".equals(enc)) p.put("mail.smtp.ssl.checkserveridentity", "true");
     return Session.getInstance(p);
   }
 
