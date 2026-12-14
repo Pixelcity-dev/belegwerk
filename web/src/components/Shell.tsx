@@ -64,6 +64,11 @@ export function Shell({ children, sourceUrl }: { children: ReactNode; sourceUrl?
     <nav aria-label={t("nav.main")} className="flex h-full flex-col">
       <div className={cx("flex h-14 items-center border-b border-line", rail ? "justify-center" : "px-4")}>
         <Link to="/" aria-label="Belegwerk"><Wordmark compact={rail} /></Link>
+        {!rail && (
+          <span title={t("beta.title")} className="ml-2 rounded-full border border-accent px-2 py-0.5 text-xs font-medium text-accent">
+            {t("beta.badge")}
+          </span>
+        )}
       </div>
       <div className="flex-1 overflow-y-auto px-2 py-3">
         {groups.map((g, gi) => (

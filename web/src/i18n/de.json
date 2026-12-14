@@ -711,6 +711,10 @@
       "mailboxes": "Postfächer"
     }
   },
+  "beta": {
+    "badge": "Beta",
+    "title": "Beta-Version: Funktionen und Oberfläche können sich noch ändern. Bitte sichern Sie Ihre Daten regelmäßig."
+  },
   "upgrade": {
     "line": "Community-Ausgabe.",
     "cta": "Auf Cloud upgraden",

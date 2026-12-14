@@ -711,6 +711,10 @@
       "mailboxes": "Mailboxes"
     }
   },
+  "beta": {
+    "badge": "Beta",
+    "title": "Beta version: features and the interface may still change. Please back up your data regularly."
+  },
   "upgrade": {
     "line": "Community edition.",
     "cta": "Upgrade to Cloud",
