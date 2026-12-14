@@ -23,7 +23,7 @@ Checked on 2026-12-14 against press and trade sources (IHK, DIHK, ZDH, FeRD, Bun
 | From 1 Jan 2027 issuing is mandatory for domestic B2B above EUR 800,000 prior-year turnover; up to that amount, paper or PDF remains allowed until 31 Dec 2027 | confirmed 2026-12-14 (IHK, DIHK). Open: the ZDH asks to move this to 1 Jan 2028. In July 2026 it was not decided; recheck before release |
 | From 1 Jan 2028 issuing is mandatory for all domestic B2B companies | confirmed 2026-12-14 (IHK, DIHK); subject to the same open proposal as above |
 | Invoice retention 8 years from the end of the calendar year for bookkeeping vouchers and invoices (§ 147 AO, § 14b UStG, since 1 Jan 2025). Some institutions such as banks and insurers keep 10 years | confirmed 2026-12-14 (IHK, EY, Haufe). Configurable per organisation |
-| ZUGFeRD 2.5.2 / Factur-X 1.09.2 effective 1 Sep 2026. Earlier 2.4 / 1.08 applied from 15 Jan 2026 | confirmed 2026-12-14 (FeRD, FNFE-MPE press release of 10 June 2026 and 4 Aug 2026). Belegwerk still produces 2.4-era PDFs; to check with Mustangproject |
+| ZUGFeRD 2.5.2 / Factur-X 1.09.2 effective 1 Sep 2026. Earlier 2.4 / 1.08 applied from 15 Jan 2026 | confirmed 2026-12-14 (FeRD, FNFE-MPE press release of 10 June 2026 and 4 Aug 2026). Open: whether Mustangproject 2.27.0 produces 2.5.2 output; not checked |
 | XRechnung 4.0 final expected spring 2027 | to verify (KoSIT); not searched yet; not supported |
 
 ## What Belegwerk claims and does not claim
