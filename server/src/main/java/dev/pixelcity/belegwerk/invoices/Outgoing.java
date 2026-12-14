@@ -134,11 +134,24 @@ public final class Outgoing {
       if (!rx.valid()) throw new Problem(422, "validation_failed", "The XRechnung did not pass the official validation", Map.of("report", rx));
       if (!rp.valid()) throw new Problem(422, "validation_failed", "The ZUGFeRD PDF did not pass the official validation", Map.of("report", rp));
 
+      var totals = Generator.totals(d);
+      if ("381".equals(d.typeCode()) && inv.get("relatedInvoiceId") != null) {
+        // Serialise per original and refuse to credit more than it was worth.
+        var orig = Db.one(c, "select gross from invoices_outgoing where id = ? and org_id = ? for update", inv.get("relatedInvoiceId"), orgId);
+        if (orig != null && orig.get("gross") != null) {
+          var credited = (java.math.BigDecimal) Db.one(c, "select coalesce(sum(gross), 0) as s from invoices_outgoing "
+              + "where org_id = ? and related_invoice_id = ? and type_code = '381' and status <> 'draft' and id <> ?",
+              orgId, inv.get("relatedInvoiceId"), id).get("s");
+          if (credited.add(totals.gross()).compareTo((java.math.BigDecimal) orig.get("gross")) > 0) {
+            throw new Problem(409, "credit_exceeds_invoice", "Credit notes would exceed the amount of the original invoice");
+          }
+        }
+      }
+
       String actor = u.label();
       UUID xmlDoc = archive.store(c, orgId, xml, d.number() + (ubl ? "-ubl.xml" : "-cii.xml"), "application/xml", actor);
       UUID pdfDoc = archive.store(c, orgId, pdf, d.number() + ".pdf", "application/pdf", actor);
       UUID reportId = saveReport(c, orgId, "outgoing", rx, u.id());
-      var totals = Generator.totals(d);
       Db.update(c, "update invoices_outgoing set status = 'finalised', number = ?, data = ?, issue_date = ?, buyer_name = ?, "
               + "net = ?, vat = ?, gross = ?, currency = ?, xml_document_id = ?, pdf_document_id = ?, report_id = ?, "
               + "finalised_at = now(), finalised_by = ?, updated_at = now() where id = ?",
