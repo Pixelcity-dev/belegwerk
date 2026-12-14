@@ -1066,6 +1066,16 @@ public final class Api {
 
   /** The XML inside an archived file (the file itself, or the XML embedded in a ZUGFeRD PDF). */
   static byte[] invoiceXml(byte[] file) {
+    byte[] xml = rawInvoiceXml(file);
+    try {
+      Detect.parse(xml); // rejects DOCTYPE, so no later renderer resolves external entities
+    } catch (Detect.Rejected e) {
+      throw new Problem(422, "not_einvoice", "The invoice XML cannot be displayed: " + e.getMessage());
+    }
+    return xml;
+  }
+
+  private static byte[] rawInvoiceXml(byte[] file) {
     if (!Detect.isPdf(file)) return file;
     byte[] xml;
     try {
@@ -1154,7 +1164,10 @@ public final class Api {
 
   private String ip(Context ctx) {
     String fwd = cfg.trustProxy() ? ctx.header("X-Forwarded-For") : null;
-    return fwd != null ? fwd.split(",")[0].strip() : ctx.ip();
+    // The proxy appends the address it saw last; earlier entries are client-controlled.
+    if (fwd == null || fwd.isBlank()) return ctx.ip();
+    String[] parts = fwd.split(",");
+    return parts[parts.length - 1].strip();
   }
 
   private static String lang(Context ctx) { return "en".equals(ctx.queryParam("lang")) ? "en" : "de"; }
